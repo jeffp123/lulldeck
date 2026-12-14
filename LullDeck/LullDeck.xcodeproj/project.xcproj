@@ -25,6 +25,9 @@
           ],
         },
       ],
+      "opaque-folders": [
+        "Resources/Visualizers",
+      ],
     },
     { "kind": "folder", "path": "LullDeckSpike", "target-membership": [ "LullDeckSpike" ] },
     { "kind": "folder", "path": "LullDeckTests", "target-membership": [ "LullDeckTests" ] },

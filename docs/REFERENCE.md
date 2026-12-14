@@ -165,14 +165,14 @@ Goal: an audio-reactive shader copied from shadertoy.com runs unchanged.
 
   `channels` lists iChannel0 to iChannel3 in order: `"audio"`, `"bufferA"`, or `"none"`. Defaults: image `["audio"]`; Buffer A `["audio", "bufferA"]`.
 - Hot reload: watch the file, its sidecar and pass files; recompile on change and show compile errors over the visualizer (line numbers line up thanks to `#line 1`).
-- Built-ins in `Resources/Visualizers/Shadertoy`: Phosphor Bars, Scope, Twin VU, Lava Lull. All compile against the header above (checked with glslangValidator).
+- Built-ins in `LullDeck/LullDeck/Resources/Visualizers/Shadertoy`: Phosphor Bars, Scope, Twin VU, Lava Lull. All compile against the header above (checked with glslangValidator).
 
 ## 5. MilkDrop presets (projectM)
 
 - libprojectM 4.1+ (https://github.com/projectM-visualizer/projectm), LGPL-2.1, dynamically linked. C API in `<projectM-4/projectM.h>`; pkg-config name likely `projectM-4` (**unverified**). Check whether Homebrew packages it; otherwise build from source with CMake.
 - Core calls (names **unverified** against the installed header): `projectm_create()` (needs a current OpenGL context), `projectm_set_window_size`, `projectm_load_preset_file(handle, path, smooth)`, `projectm_pcm_add_float(handle, samples, frames, PROJECTM_STEREO)`, `projectm_opengl_render_frame`, `projectm_set_texture_search_paths`, `projectm_destroy`.
 - Feed it the same stereo PCM from the ring buffer, only frames not yet sent.
-- Presets: `.milk` files in `Resources/Visualizers/MilkDrop` (bundled, MIT, by M0Rf30) and `~/Library/Application Support/LullDeck/Visualizers/MilkDrop` (user). Big packs like "Cream of the Crop" (about 10,000 presets) are user downloads, never bundled. `.milk2` (MilkDrop 3) isn't supported by projectM.
+- Presets: `.milk` files in `LullDeck/LullDeck/Resources/Visualizers/MilkDrop` (bundled, MIT, by M0Rf30) and `~/Library/Application Support/LullDeck/Visualizers/MilkDrop` (user). Big packs like "Cream of the Crop" (about 10,000 presets) are user downloads, never bundled. `.milk2` (MilkDrop 3) isn't supported by projectM.
 - **Decided (Dec 13, 2026): load libprojectM at runtime with `dlopen`/`dlsym`**, never link it. The app builds and runs with no projectM installed; if the library isn't found, MilkDrop presets are simply hidden. Declare the handful of C function pointer types we need in Swift instead of importing the header. Search, in order: inside the app bundle's `Frameworks/`, then `/opt/homebrew/lib`, then `/usr/local/lib` (`libprojectM-4.dylib`). With Hardened Runtime on, loading a Homebrew dylib needs `com.apple.security.cs.disable-library-validation` (or embed and re-sign it); tell the human which.
 
 ## 6. Skins
