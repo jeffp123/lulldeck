@@ -49,7 +49,7 @@ Spotify moved to a newer copy-protection scheme and migrates accounts in groups.
 - Development Mode is now the Personal tier: your own Client ID, owner on Premium, at most 5 users per app.
 - Search returns at most 10 results per page (default 5), down from 50, so results need paging.
 - Removed: artist top tracks, new releases, browse categories, and the batch "get several" endpoints. Recommendations, related artists and audio features were already closed to new apps in November 2024.
-- Playlists you don't own return metadata only, with no track list. Spotify-owned editorial playlists are not readable.
+- Playlists you don't own return metadata only, with no track list. Spotify-owned editorial playlists are not readable. *(Phase 0 found otherwise for public playlists owned by other users: their tracks came back in full. Editorial playlists show up as `null` in search. See REFERENCE.md §2.)*
 - Still available: search, albums, album tracks, artists, artist albums, your playlists (create, edit, add, remove, reorder), library save and remove, and the player endpoints ([migration guide](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide)).
 - Updated Developer Terms bind all apps from January 7, 2027 ([announcement](https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers)).
 
@@ -100,7 +100,7 @@ Five places in the app, no more: Search, Library, Playlists, Queue and Now Playi
 | Mini player | Always-on-top panel, full size or a one-line window-shade strip, in either skin | Same as Now Playing | None |
 | System | Media keys, Control Center Now Playing, menu bar extra with track and controls | MPRemoteCommandCenter, MPNowPlayingInfoCenter, MenuBarExtra | None |
 
-**Playlists you don't own.** The Web API returns their name, owner and cover but no tracks. LullDeck shows that header with Play and Save. To peek inside, LullDeck can start the playlist paused in Soloist and read up to 80 upcoming tracks from its queue; verify this works in the Phase 0 spike.
+**Playlists you don't own.** Phase 0 showed the Web API *does* return the tracks of public playlists owned by other users, so LullDeck shows them like any other playlist. If a playlist comes back without tracks, LullDeck shows the header (name, owner, cover) with Play and Save. Peeking through Soloist's queue is not worth it: it starts playback and right after `play` returned only 3 upcoming tracks.
 
 **Deliberately left out:** Home, recommendations, Made For You, Discover, Smart Shuffle, DJ, radio, podcasts, audiobooks, lyrics, friend activity, Canvas videos, notifications. Soloist's Autoplay (similar tracks after a context ends) must be switched off or stopped by LullDeck; see Risks.
 
@@ -167,15 +167,15 @@ Seven phases, each ending in something you can run. Phase 0 is a throwaway spike
 | --- | --- | --- |
 | Soloist is four months old; its CLI or WebSocket protocol may change | Medium | Keep all Soloist code behind one `PlaybackEngine` protocol; pin to a tested build; log unknown messages instead of crashing |
 | Soloist builds expire after 90 days and can't be bundled | Certain | Settings shows the build's age; at 75 days LullDeck links to the official download page |
-| Autoplay keeps playing similar tracks after an album or playlist ends | High | Check for a Soloist flag or account setting first; otherwise watch `track_changed` and pause when the new track is outside the context you started |
-| First run may require choosing the Soloist device once from another Spotify app | Medium | Test `activate` and Web API Transfer Playback in Phase 0; if pairing is needed, show a one-screen guide |
+| Autoplay keeps playing similar tracks after an album or playlist ends | Low (was High) | Phase 0: Soloist has no flag, but at the end of an album it reset to track 1 and paused; no autoplay. Keep the guard (pause only if something outside the context is *playing*) and re-test with the account's Autoplay setting on |
+| First run requires choosing the Soloist device once from another Spotify app | Certain (once) | Verified: `--pair` plus picking "LullDeck" in a Spotify app on the same network, once. Afterwards `activate` is enough. The setup screen shows a one-screen pairing guide |
 | New Developer Terms on January 7, 2027 | Low | LullDeck uses only the public Web API and Spotify's own player; reread the terms before Phase 1 |
 | Web API quota (shared per developer account) and the 10-result search cap | Medium | Cache album and artist pages in memory; debounce search by 250 ms; back off on 429 |
 | Process tap of a child process fails or needs a different permission | Low | Spotifast does this today on macOS 14.2+; fallback is a decorative visualizer driven by play state |
 
 **Open questions for Claude Code's planning pass**
 
-- [ ] Does `play {uri}` work for Spotify-owned editorial playlists you can find in search?
+- [x] Does `play {uri}` work for Spotify-owned editorial playlists you can find in search? *Moot: search returns them as `null`, so they can't be found. Untested with a pasted link.*
 - [x] Can Soloist pick an output device, or does it always use the system default? *System default, or any Core Audio device via `--audio-device <UID>` (Soloist 2.0; REFERENCE.md §1).*
 - [x] Exact Soloist CLI flags for data directory, cache and bitrate on macOS. *`--data-dir`, `--cache-dir`, `--cache-size`; there is no bitrate flag (REFERENCE.md §1).*
 
