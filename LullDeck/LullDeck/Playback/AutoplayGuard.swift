@@ -11,7 +11,7 @@ import Foundation
 /// 3. Anything the user started (in LullDeck or from another Spotify app while the
 ///    context still had tracks left) is left alone.
 /// 4. It only acts while sound is playing: at the end of an album Soloist reloads it at
-///    track 1 *paused*, which is fine.
+///    track 1 *paused*, which is fine, and a track that arrives paused is never paused later.
 nonisolated struct AutoplayGuard: Sendable {
     var isEnabled = true
 
@@ -26,6 +26,12 @@ nonisolated struct AutoplayGuard: Sendable {
         expectingUserChange = true
         contextExhausted = false
         suspectURI = nil
+    }
+
+    /// The user pressed play on whatever is loaded. Never pause that.
+    mutating func userResumed() {
+        suspectURI = nil
+        contextExhausted = false
     }
 
     /// A fresh `upcoming` list from the player.
@@ -58,7 +64,15 @@ nonisolated struct AutoplayGuard: Sendable {
 
     /// Call on every state update. Returns true once, when a suspect track becomes audible.
     mutating func shouldPause(currentURI: String?, status: PlaybackStatus) -> Bool {
-        guard isEnabled, let suspect = suspectURI, suspect == currentURI, status.isAudible else { return false }
+        guard let suspect = suspectURI, suspect == currentURI else { return false }
+        if status == .paused {
+            // Landing on the track paused is Soloist's end-of-context reset, not Autoplay
+            // (which starts playing straight away). Don't pause it later when the user hits play.
+            suspectURI = nil
+            contextExhausted = false
+            return false
+        }
+        guard isEnabled, status.isAudible else { return false }
         suspectURI = nil
         contextExhausted = false
         return true

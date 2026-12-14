@@ -99,6 +99,7 @@ final class SoloistEngine: PlaybackEngine {
 
     func resume() async throws {
         try await ensureActive()
+        autoplayGuard.userResumed()
         try await send(.play(uri: nil))
     }
 
