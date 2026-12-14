@@ -12,6 +12,10 @@ struct PlaybackCommands: Commands {
                 model.navigator.showsNowPlaying.toggle()
             }
             .keyboardShortcut("l")
+            Button(model.miniPlayer.isVisible ? "Hide Mini Player" : "Show Mini Player") {
+                model.miniPlayer.toggle()
+            }
+            .keyboardShortcut("m", modifiers: [.command, .option])
             Button("Next Visualizer") { model.visualizers.cycle() }
                 .keyboardShortcut("]")
             Button("Previous Visualizer") { model.visualizers.cycle(by: -1) }

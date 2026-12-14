@@ -17,6 +17,11 @@ final class VisualizerModel {
         didSet { UserDefaults.standard.set(showsInNowPlayingBar, forKey: Keys.inBar) }
     }
 
+    /// Show a small visualizer in the mini player.
+    var showsInMiniPlayer: Bool {
+        didSet { UserDefaults.standard.set(showsInMiniPlayer, forKey: Keys.inMiniPlayer) }
+    }
+
     @ObservationIgnored private let engines: [any VisualizerEngine] = [ShadertoyEngine(), MilkDropEngine()]
     @ObservationIgnored private var demand = 0
     @ObservationIgnored private var watcher: Task<Void, Never>?
@@ -24,12 +29,14 @@ final class VisualizerModel {
     private enum Keys {
         static let current = "visualizer"
         static let inBar = "visualizerInNowPlayingBar"
+        static let inMiniPlayer = "visualizerInMiniPlayer"
     }
 
     init(audio: AudioCapture) {
         self.audio = audio
         milkDropAvailable = MilkDropEngine.isAvailable
         showsInNowPlayingBar = UserDefaults.standard.object(forKey: Keys.inBar) as? Bool ?? true
+        showsInMiniPlayer = UserDefaults.standard.object(forKey: Keys.inMiniPlayer) as? Bool ?? true
         rescan()
     }
 

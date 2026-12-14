@@ -11,6 +11,7 @@ struct VisualizerSettings: View {
         Form {
             Section {
                 Toggle("Show the visualizer behind the Now Playing bar", isOn: $visualizers.showsInNowPlayingBar)
+                Toggle("Show a small visualizer in the mini player", isOn: $visualizers.showsInMiniPlayer)
                 Toggle("Visualize all system audio, not just LullDeck", isOn: $audio.systemWide)
                 LabeledContent("Capture", value: captureSummary)
             } footer: {

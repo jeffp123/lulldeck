@@ -57,6 +57,7 @@ struct PlayerSettings: View {
                 LabeledContent("Status", value: model.engine.status.summary)
             }
             Section {
+                Toggle("Show LullDeck in the menu bar", isOn: Bindable(model.settings).showsMenuBarExtra)
                 Toggle("Stop when an album or playlist ends", isOn: Bindable(model.engine).stopsAtContextEnd)
             }
         }

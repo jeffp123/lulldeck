@@ -24,6 +24,7 @@ nonisolated enum Route: Hashable, Sendable {
 /// The sidebar's places.
 nonisolated enum SidebarItem: Hashable, Sendable {
     case search
+    case queue
     case likedSongs
     case savedAlbums
     case followedArtists

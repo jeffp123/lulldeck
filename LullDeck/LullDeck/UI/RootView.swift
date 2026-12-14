@@ -3,6 +3,7 @@ import SwiftUI
 /// Shows the first-run setup until it's finished, then the main window.
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Group {
@@ -13,7 +14,10 @@ struct RootView: View {
             }
         }
         .tint(.lullAmber)
-        .task { await model.launch() }
+        .task {
+            model.openMainWindow = { [openWindow] in openWindow(id: "main") }
+            await model.launch()
+        }
     }
 }
 

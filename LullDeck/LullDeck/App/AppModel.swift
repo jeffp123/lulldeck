@@ -21,6 +21,9 @@ final class AppModel {
     let search: SearchModel
     let library: LibraryModel
     let visualizers: VisualizerModel
+    let miniPlayer = MiniPlayerController()
+    /// Opens (or brings forward) the main window; set by the main window's root view.
+    @ObservationIgnored var openMainWindow: (() -> Void)?
     /// Track URIs waiting for the "New Playlist" sheet (from "Add to Playlist › New Playlist…").
     var newPlaylistRequest: NewPlaylistRequest?
 
@@ -31,6 +34,8 @@ final class AppModel {
     @ObservationIgnored private let authorizer: WebAPIAuthorizer
     @ObservationIgnored private let keychain: KeychainStore
     @ObservationIgnored private var signInTask: Task<Void, Never>?
+    @ObservationIgnored private var systemNowPlaying: SystemNowPlaying?
+    @ObservationIgnored private var launched = false
     @ObservationIgnored private static let log = Logger(subsystem: "com.jeffpeck.LullDeck", category: "app")
 
     init(settings: AppSettings = AppSettings(), keychain: KeychainStore = KeychainStore()) {
@@ -77,8 +82,15 @@ final class AppModel {
     var isSignedIn: Bool { tokens != nil }
 
     /// Called once at launch: restores the session and starts the player if setup is done.
+    /// Runs once, even though the main window (which calls it) can be closed and reopened.
     func launch() async {
+        guard !launched else { return }
+        launched = true
         tokens = await authorizer.currentTokens
+        let nowPlaying = SystemNowPlaying(model: self)
+        nowPlaying.start()
+        systemNowPlaying = nowPlaying
+        miniPlayer.restore(model: self)
         if let path = settings.soloistPath {
             _ = try? await soloist.inspectBinary(at: URL(fileURLWithPath: path))
         }
@@ -90,6 +102,7 @@ final class AppModel {
     }
 
     func shutdown() {
+        systemNowPlaying?.stop()
         engine.stop()
     }
 

@@ -17,6 +17,8 @@ struct SidebarView: View {
                 .padding(.bottom, 6)
             Label("Search", systemImage: "magnifyingglass")
                 .tag(SidebarItem.search)
+            Label("Queue", systemImage: "list.bullet")
+                .tag(SidebarItem.queue)
 
             Section("Library") {
                 Label("Liked Songs", systemImage: "heart").tag(SidebarItem.likedSongs)

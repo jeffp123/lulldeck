@@ -9,6 +9,7 @@ final class AppSettings {
         static let soloistPath = "soloistBinaryPath"
         static let stopAtContextEnd = "stopWhenContextEnds"
         static let setupFinished = "setupFinished"
+        static let menuBarExtra = "showsMenuBarExtra"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -33,12 +34,18 @@ final class AppSettings {
         didSet { defaults.set(setupFinished, forKey: Key.setupFinished) }
     }
 
+    /// The menu bar control with the current track. On by default.
+    var showsMenuBarExtra: Bool {
+        didSet { defaults.set(showsMenuBarExtra, forKey: Key.menuBarExtra) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         clientID = defaults.string(forKey: Key.clientID) ?? ""
         soloistPath = defaults.string(forKey: Key.soloistPath)
         stopAtContextEnd = defaults.object(forKey: Key.stopAtContextEnd) as? Bool ?? true
         setupFinished = defaults.bool(forKey: Key.setupFinished)
+        showsMenuBarExtra = defaults.object(forKey: Key.menuBarExtra) as? Bool ?? true
     }
 
     var trimmedClientID: String {

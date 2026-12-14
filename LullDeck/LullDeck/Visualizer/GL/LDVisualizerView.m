@@ -127,6 +127,11 @@
     [self renderNow];
 }
 
+// Clicks count even when the window isn't key (the mini player panel never becomes key).
+- (BOOL)acceptsFirstMouse:(NSEvent *)event {
+    return self.onClick != nil;
+}
+
 - (void)mouseDown:(NSEvent *)event {
     if (self.onClick) {
         self.onClick();

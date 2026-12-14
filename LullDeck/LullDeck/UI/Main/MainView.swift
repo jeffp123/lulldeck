@@ -38,6 +38,7 @@ struct MainView: View {
     private var root: some View {
         switch model.navigator.sidebar ?? .search {
         case .search: SearchView()
+        case .queue: QueueView()
         case .likedSongs: LikedSongsView()
         case .savedAlbums: SavedAlbumsView()
         case .followedArtists: FollowedArtistsView()
