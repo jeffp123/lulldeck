@@ -165,7 +165,7 @@ Goal: an audio-reactive shader copied from shadertoy.com runs unchanged.
 
   `channels` lists iChannel0 to iChannel3 in order: `"audio"`, `"bufferA"`, or `"none"`. Defaults: image `["audio"]`; Buffer A `["audio", "bufferA"]`.
 - Hot reload: watch the file, its sidecar and pass files; recompile on change and show compile errors over the visualizer (line numbers line up thanks to `#line 1`).
-- Built-ins in `LullDeck/LullDeck/Resources/Visualizers/Shadertoy`: Phosphor Bars, Scope, Twin VU, Lava Lull. All compile against the header above (checked with glslangValidator).
+- Built-ins in `LullDeck/LullDeck/Resources/Visualizers/Shadertoy`: Phosphor Bars, Scope, Twin VU, Lava Lull. All compile against the header above (checked with glslangValidator, and on macOS's OpenGL 4.1 core driver by the `ShaderCompileTests` unit test, Dec 14, 2026).
 
 ## 5. MilkDrop presets (projectM)
 
