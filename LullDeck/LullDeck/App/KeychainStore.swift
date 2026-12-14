@@ -19,7 +19,10 @@ nonisolated struct KeychainStore: Sendable {
 
     let service: String
 
-    init(service: String = Bundle.main.bundleIdentifier ?? "com.jeffpeck.LullDeck") {
+    /// Under unit tests the app's own items are left alone: each test build is signed
+    /// differently, so touching them would stop the test host at a Keychain prompt.
+    init(service: String = (Bundle.main.bundleIdentifier ?? "com.jeffpeck.LullDeck")
+                           + (AppPaths.isRunningTests ? ".tests" : "")) {
         self.service = service
     }
 
