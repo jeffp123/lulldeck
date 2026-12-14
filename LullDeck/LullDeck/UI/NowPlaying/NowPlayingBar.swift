@@ -65,7 +65,7 @@ struct NowPlayingBar: View {
                                 .buttonStyle(.plain)
                         }
                         if let album = item.albumName {
-                            Text(" · \(album)")
+                            Text(item.creators.isEmpty ? album : " · \(album)")
                         }
                     }
                     .font(.callout)
@@ -95,8 +95,8 @@ struct NowPlayingBar: View {
                 Image(systemName: engine.state.status.isAudible ? "pause.fill" : "play.fill")
                     .font(.title3)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(.primary.opacity(0.9)))
-                    .foregroundStyle(.background)
+                    .foregroundStyle(Color.black.opacity(0.85))
+                    .background(Circle().fill(Color.lullAmber))
             }
             .accessibilityLabel(engine.state.status.isAudible ? "Pause" : "Play")
             Button("Next", systemImage: "forward.fill") {

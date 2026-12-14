@@ -41,10 +41,12 @@ struct SearchView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .fixedSize()
+            .frame(maxWidth: .infinity)
 
             content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding([.horizontal, .top], 20)
         .navigationTitle("Search")
         .onAppear { focus = .query }
