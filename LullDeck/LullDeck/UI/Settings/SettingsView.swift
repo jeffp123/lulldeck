@@ -2,15 +2,18 @@ import SwiftUI
 
 /// The Settings window (⌘,).
 struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         TabView {
             Tab("Account", systemImage: "person.crop.circle") { AccountSettings() }
             Tab("Player", systemImage: "hifispeaker") { PlayerSettings() }
             Tab("Visualizer", systemImage: "waveform.path") { VisualizerSettings() }
+            Tab("Appearance", systemImage: "paintpalette") { AppearanceSettings() }
             Tab("Diagnostics", systemImage: "stethoscope") { DiagnosticsSettings() }
         }
         .frame(width: 540, height: 420)
-        .tint(.lullAmber)
+        .skinned(model.skins)
     }
 }
 

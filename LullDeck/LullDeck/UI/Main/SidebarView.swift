@@ -12,7 +12,7 @@ struct SidebarView: View {
             Text("LULLDECK")
                 .font(.system(.caption, design: .monospaced).weight(.bold))
                 .tracking(3)
-                .foregroundStyle(Color.lullAmber)
+                .foregroundStyle(SkinColor.accent)
                 .selectionDisabled()
                 .padding(.bottom, 6)
             Label("Search", systemImage: "magnifyingglass")
@@ -98,7 +98,7 @@ struct PlaylistSidebarRow: View {
             .lineLimit(1)
             .padding(.vertical, 1)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(targeted ? Color.lullAmber.opacity(0.25) : .clear, in: .rect(cornerRadius: 4))
+            .background(SkinColor.accent.opacity(targeted ? 0.25 : 0), in: .rect(cornerRadius: 4))
             .dropDestination(for: String.self) { uris, _ in
                 let tracks = uris.filter { $0.hasPrefix("spotify:track:") || $0.hasPrefix("spotify:episode:") }
                 guard model.library.canEdit(playlist), !tracks.isEmpty else { return false }

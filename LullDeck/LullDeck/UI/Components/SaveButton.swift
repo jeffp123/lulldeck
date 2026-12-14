@@ -18,7 +18,7 @@ struct SaveButton: View {
                     toggle()
                 } label: {
                     Image(systemName: saved == true ? "heart.fill" : "heart")
-                        .foregroundStyle(saved == true ? Color.lullAmber : .secondary)
+                        .foregroundStyle(saved == true ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.secondary))
                 }
                 .buttonStyle(.plain)
                 .help(saved == true ? "Remove from your library" : "Save to your library")

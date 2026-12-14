@@ -22,6 +22,7 @@ final class AppModel {
     let library: LibraryModel
     let visualizers: VisualizerModel
     let miniPlayer = MiniPlayerController()
+    let skins = SkinStore()
     /// Opens (or brings forward) the main window; set by the main window's root view.
     @ObservationIgnored var openMainWindow: (() -> Void)?
     /// Track URIs waiting for the "New Playlist" sheet (from "Add to Playlist › New Playlist…").
@@ -84,7 +85,8 @@ final class AppModel {
     /// Called once at launch: restores the session and starts the player if setup is done.
     /// Runs once, even though the main window (which calls it) can be closed and reopened.
     func launch() async {
-        guard !launched else { return }
+        // A test host shouldn't start Soloist or sign in; the tests build their own objects.
+        guard !launched, !AppPaths.isRunningTests else { return }
         launched = true
         tokens = await authorizer.currentTokens
         let nowPlaying = SystemNowPlaying(model: self)

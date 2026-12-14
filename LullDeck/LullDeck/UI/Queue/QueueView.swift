@@ -79,7 +79,7 @@ private struct QueueRow: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.name)
-                    .foregroundStyle(isCurrent ? Color.lullAmber : .primary)
+                    .foregroundStyle(isCurrent ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.primary))
                     .lineLimit(1)
                 Text(item.artistNames)
                     .font(.callout)

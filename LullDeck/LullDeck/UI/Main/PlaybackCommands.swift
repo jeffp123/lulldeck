@@ -16,6 +16,9 @@ struct PlaybackCommands: Commands {
                 model.miniPlayer.toggle()
             }
             .keyboardShortcut("m", modifiers: [.command, .option])
+            Picker("Skin", selection: Binding(get: { model.skins.current }, set: { model.skins.select($0) })) {
+                ForEach(model.skins.skins) { Text($0.name).tag($0) }
+            }
             Button("Next Visualizer") { model.visualizers.cycle() }
                 .keyboardShortcut("]")
             Button("Previous Visualizer") { model.visualizers.cycle(by: -1) }

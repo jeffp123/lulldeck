@@ -52,6 +52,6 @@ struct MenuBarPlayer: View {
         }
         .padding(14)
         .frame(width: 300)
-        .tint(.lullAmber)
+        .skinned(model.skins)
     }
 }

@@ -17,7 +17,7 @@ struct TrackRow: View {
             Group {
                 if isCurrent {
                     Image(systemName: model.engine.state.status.isAudible ? "speaker.wave.2.fill" : "speaker.fill")
-                        .foregroundStyle(Color.lullAmber)
+                        .foregroundStyle(SkinColor.accent)
                 } else if let number {
                     Text("\(number)").monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -27,7 +27,7 @@ struct TrackRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(track.name)
-                        .foregroundStyle(isCurrent ? Color.lullAmber : .primary)
+                        .foregroundStyle(isCurrent ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.primary))
                         .lineLimit(1)
                     if track.explicit == true {
                         Text("E")
@@ -79,7 +79,7 @@ struct HeartCell: View {
             model.perform { try await model.library.toggleSaved(uri) }
         } label: {
             Image(systemName: saved == true ? "heart.fill" : "heart")
-                .foregroundStyle(saved == true ? Color.lullAmber : .secondary.opacity(0.6))
+                .foregroundStyle(saved == true ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.secondary.opacity(0.6)))
         }
         .buttonStyle(.plain)
         .opacity(saved == nil ? 0 : 1)

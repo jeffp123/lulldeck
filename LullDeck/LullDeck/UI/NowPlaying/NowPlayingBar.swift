@@ -3,6 +3,7 @@ import SwiftUI
 /// The bar along the bottom: what's playing (with attribution), transport, scrubber, volume.
 struct NowPlayingBar: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.skin) private var skin
 
     private var engine: SoloistEngine { model.engine }
 
@@ -30,7 +31,7 @@ struct NowPlayingBar: View {
             Rectangle().fill(.bar)
             if model.visualizers.showsInNowPlayingBar, !model.navigator.showsNowPlaying, engine.state.item != nil {
                 VisualizerSurface(model: model.visualizers, cyclesOnClick: false, reportsErrors: false)
-                    .opacity(0.28)
+                    .opacity(skin.visualizerOpacity)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -96,7 +97,7 @@ struct NowPlayingBar: View {
                     .font(.title3)
                     .frame(width: 34, height: 34)
                     .foregroundStyle(Color.black.opacity(0.85))
-                    .background(Circle().fill(Color.lullAmber))
+                    .background(Circle().fill(SkinColor.accent))
             }
             .accessibilityLabel(engine.state.status.isAudible ? "Pause" : "Play")
             Button("Next", systemImage: "forward.fill") {
@@ -114,7 +115,7 @@ struct NowPlayingBar: View {
                 let enabled = !engine.state.shuffle
                 model.perform { try await engine.setShuffle(enabled) }
             }
-            .foregroundStyle(engine.state.shuffle ? Color.lullAmber : .secondary)
+            .foregroundStyle(engine.state.shuffle ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.secondary))
             .help(engine.state.shuffle ? "Shuffle is on" : "Shuffle is off")
 
             Button("Repeat", systemImage: engine.state.repeatMode == .track ? "repeat.1" : "repeat") {
@@ -125,19 +126,19 @@ struct NowPlayingBar: View {
                 }
                 model.perform { try await engine.setRepeat(next) }
             }
-            .foregroundStyle(engine.state.repeatMode == .off ? .secondary : Color.lullAmber)
+            .foregroundStyle(engine.state.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(SkinColor.accent))
             .help("Repeat: \(engine.state.repeatMode.rawValue)")
 
             Button("Now Playing", systemImage: "waveform.path") {
                 model.navigator.showsNowPlaying.toggle()
             }
-            .foregroundStyle(model.navigator.showsNowPlaying ? Color.lullAmber : .secondary)
+            .foregroundStyle(model.navigator.showsNowPlaying ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.secondary))
             .help("Now Playing and visualizer (⌘L)")
 
             Button("Mini Player", systemImage: "pip") {
                 model.miniPlayer.toggle()
             }
-            .foregroundStyle(model.miniPlayer.isVisible ? Color.lullAmber : .secondary)
+            .foregroundStyle(model.miniPlayer.isVisible ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.secondary))
             .help(model.miniPlayer.isVisible ? "Hide the mini player (⌥⌘M)" : "Show the mini player (⌥⌘M)")
 
             if let uri = engine.state.item?.uri, let url = ContentLink.webURL(for: uri) {
@@ -199,7 +200,7 @@ struct Scrubber: View {
                     .frame(width: 52, alignment: .leading)
             }
             .font(.system(.caption, design: .monospaced))
-            .foregroundStyle(Color.lullAmber)
+            .foregroundStyle(SkinColor.lcdText)
         }
     }
 }

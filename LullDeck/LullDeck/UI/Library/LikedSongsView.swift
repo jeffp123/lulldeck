@@ -78,11 +78,13 @@ struct LibraryHeader: View {
     let systemImage: String
     let subtitle: String
     let play: () -> Void
+    @Environment(\.skin) private var skin
 
     var body: some View {
+        let accent = skin.colors.accent.color
         HStack(alignment: .bottom, spacing: 20) {
             RoundedRectangle(cornerRadius: 4)
-                .fill(LinearGradient(colors: [Color.lullAmber, Color.lullAmber.opacity(0.4)],
+                .fill(LinearGradient(colors: [accent, accent.opacity(0.4)],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
                 .frame(width: 140, height: 140)
                 .overlay { Image(systemName: systemImage).font(.system(size: 48)).foregroundStyle(.white) }

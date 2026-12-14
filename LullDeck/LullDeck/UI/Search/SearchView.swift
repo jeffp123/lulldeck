@@ -33,7 +33,7 @@ struct SearchView: View {
             .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(focus == .query ? Color.lullAmber.opacity(0.8) : .clear, lineWidth: 1.5)
+                    .strokeBorder(SkinColor.accent.opacity(focus == .query ? 0.8 : 0), lineWidth: 1.5)
             }
 
             Picker("Scope", selection: $search.scope) {

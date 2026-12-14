@@ -16,11 +16,11 @@ struct NowPlayingView: View {
             }
             .padding(32)
             .frame(maxHeight: .infinity)
-            .background(Color.stageBackground)
+            .background(SkinColor.panel)
 
             VisualizerPicker()
         }
-        .background(Color.pageBackground)
+        .background(SkinColor.background)
         .environment(\.colorScheme, .dark)
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -48,7 +48,7 @@ struct NowPlayingView: View {
         Text("\(visualizers.current?.title ?? "No visualizers") · click to cycle".uppercased())
             .font(.system(size: 12, weight: .medium, design: .monospaced))
             .tracking(1.5)
-            .foregroundStyle(Color.lullAmber)
+            .foregroundStyle(SkinColor.accent)
             .padding(12)
             .allowsHitTesting(false)
     }
@@ -93,11 +93,11 @@ private struct TrackPanel: View {
                     .lineLimit(2)
                 Text(item.artistNames)
                     .font(.system(size: 15))
-                    .foregroundStyle(Color(white: 0.79))
+                    .foregroundStyle(SkinColor.secondaryText)
                 if let album = item.albumName {
                     Text(album)
                         .font(.system(size: 13))
-                        .foregroundStyle(Color(white: 0.6))
+                        .foregroundStyle(SkinColor.secondaryText)
                 }
                 LCDTime(state: state)
                     .padding(.top, 8)
@@ -114,7 +114,7 @@ private struct TrackPanel: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .foregroundStyle(Color(white: 0.93))
+        .foregroundStyle(SkinColor.text)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -130,10 +130,10 @@ private struct LCDTime: View {
             HStack(alignment: .lastTextBaseline, spacing: 8) {
                 Text(Formatting.duration(ms: position))
                     .font(.system(size: 44, weight: .regular, design: .monospaced))
-                    .foregroundStyle(Color.lullAmber)
+                    .foregroundStyle(SkinColor.lcdText)
                 Text("/ \(Formatting.duration(ms: duration))")
                     .font(.system(size: 18, design: .monospaced))
-                    .foregroundStyle(Color(white: 0.6))
+                    .foregroundStyle(SkinColor.secondaryText)
             }
             .accessibilityElement(children: .combine)
         }
@@ -151,11 +151,11 @@ private struct VisualizerPicker: View {
                 Text("VISUALIZERS")
                     .font(.system(size: 12, weight: .semibold))
                     .tracking(1)
-                    .foregroundStyle(Color(white: 0.6))
+                    .foregroundStyle(SkinColor.secondaryText)
                 Spacer()
                 Text(footnote(visualizers))
                     .font(.system(size: 12))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(SkinColor.secondaryText)
             }
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 12) {
@@ -189,27 +189,27 @@ private struct VisualizerCard: View {
         Button(action: select) {
             VStack(alignment: .leading, spacing: 4) {
                 Image(systemName: item.isMilkDrop ? "sparkles" : "waveform")
-                    .foregroundStyle(isCurrent ? Color.lullAmber : Color(white: 0.6))
+                    .foregroundStyle(isCurrent ? SkinColor.accent : SkinColor.secondaryText)
                 Spacer(minLength: 0)
                 Text(item.title)
                     .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
                 Text(item.author ?? (item.origin == .user ? "Yours" : "LullDeck"))
                     .font(.system(size: 11))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(SkinColor.secondaryText)
                     .lineLimit(1)
             }
             .padding(10)
             .frame(width: 170, height: 70, alignment: .leading)
-            .background(Color.stageBackground, in: .rect(cornerRadius: 10))
+            .background(SkinColor.panel, in: .rect(cornerRadius: 10))
             .overlay {
                 RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(isCurrent ? Color.lullAmber : Color(white: 0.18), lineWidth: isCurrent ? 2 : 1)
+                    .strokeBorder(isCurrent ? SkinColor.accent : SkinColor.panel, lineWidth: isCurrent ? 2 : 1)
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color(white: 0.93))
+        .foregroundStyle(SkinColor.text)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 }
@@ -243,9 +243,4 @@ struct CaptureHint: View {
                 : nil
         }
     }
-}
-
-extension Color {
-    static let stageBackground = Color(red: 0x10 / 255, green: 0x10 / 255, blue: 0x12 / 255)
-    static let pageBackground = Color(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0C / 255)
 }

@@ -6,22 +6,22 @@ struct RootView: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
+        let skin = model.skins.current
+        let classic = skin.style == .classic && model.settings.setupFinished
         Group {
-            if model.settings.setupFinished {
-                MainView()
-            } else {
+            if !model.settings.setupFinished {
                 SetupView()
+            } else if classic {
+                ClassicMainView()
+            } else {
+                MainView()
             }
         }
-        .tint(.lullAmber)
+        .background { WindowChrome(classic: classic, background: skin.colors.background.color) }
+        .skinned(model.skins)
         .task {
             model.openMainWindow = { [openWindow] in openWindow(id: "main") }
             await model.launch()
         }
     }
-}
-
-extension Color {
-    /// The Modern skin's accent. Deliberately not Spotify green.
-    static let lullAmber = Color(red: 0xF2 / 255, green: 0xA9 / 255, blue: 0x3B / 255)
 }

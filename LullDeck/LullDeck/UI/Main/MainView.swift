@@ -81,13 +81,13 @@ struct StatusBanner: View {
 
     private func banner(_ text: String, action: String?, perform: @escaping () -> Void) -> some View {
         HStack {
-            Image(systemName: "exclamationmark.circle").foregroundStyle(Color.lullAmber)
+            Image(systemName: "exclamationmark.circle").foregroundStyle(SkinColor.accent)
             Text(text).lineLimit(2)
             Spacer()
             if let action { Button(action, action: perform) }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Color.lullAmber.opacity(0.12))
+        .background(SkinColor.accent.opacity(0.12))
     }
 }

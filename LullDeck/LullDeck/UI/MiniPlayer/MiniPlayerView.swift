@@ -6,18 +6,30 @@ struct MiniPlayerView: View {
     let controller: MiniPlayerController
 
     @Environment(AppModel.self) private var model
+    @Environment(\.skin) private var skin
 
     var body: some View {
+        Group {
+            if skin.style == .classic {
+                ClassicMiniStrip(controller: controller)
+            } else {
+                modern
+            }
+        }
+        .onChange(of: skin.style) { controller.resize() }
+    }
+
+    private var modern: some View {
         Group {
             if controller.isShaded { shade } else { full }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.stageBackground)
+        .background(SkinColor.panel)
         .clipShape(.rect(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8).strokeBorder(Color(white: 0.2), lineWidth: 1)
         }
-        .foregroundStyle(Color(white: 0.93))
+        .foregroundStyle(SkinColor.text)
         .environment(\.colorScheme, .dark)
         .contentShape(.rect)
         .onTapGesture(count: 2) { controller.toggleShade() }
@@ -37,7 +49,7 @@ struct MiniPlayerView: View {
                         .lineLimit(1)
                     Text(state.item?.artistNames ?? " ")
                         .font(.system(size: 11))
-                        .foregroundStyle(Color(white: 0.6))
+                        .foregroundStyle(SkinColor.secondaryText)
                         .lineLimit(1)
                     HStack(alignment: .bottom) {
                         MiniTime(state: state)
@@ -59,7 +71,7 @@ struct MiniPlayerView: View {
                     Link(destination: url) { Image(systemName: "arrow.up.forward.app") }
                         .help("Open in Spotify")
                         .accessibilityLabel("Open in Spotify")
-                        .foregroundStyle(Color(white: 0.6))
+                        .foregroundStyle(SkinColor.secondaryText)
                 }
             }
             .buttonStyle(.plain)
@@ -101,7 +113,7 @@ struct MiniPlayerView: View {
         .labelStyle(.iconOnly)
         .buttonStyle(.plain)
         .font(.system(size: 10, weight: .bold))
-        .foregroundStyle(Color(white: 0.55))
+        .foregroundStyle(SkinColor.secondaryText)
     }
 
     @ViewBuilder
@@ -152,7 +164,7 @@ struct MiniTime: View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let duration = state.item?.durationMs ?? 0
             Text(Formatting.duration(ms: min(state.position.positionMs(at: context.date), duration)))
-                .foregroundStyle(Color.lullAmber)
+                .foregroundStyle(SkinColor.lcdText)
                 .monospacedDigit()
         }
     }

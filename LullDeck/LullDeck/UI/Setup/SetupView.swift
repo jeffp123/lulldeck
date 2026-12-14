@@ -46,7 +46,7 @@ struct SetupView: View {
             ForEach(Step.allCases, id: \.self) { item in
                 Button(item.title) { step = item }
                     .buttonStyle(.plain)
-                    .foregroundStyle(item == step ? Color.lullAmber : .secondary)
+                    .foregroundStyle(item == step ? AnyShapeStyle(SkinColor.accent) : AnyShapeStyle(.secondary))
                     .fontWeight(item == step ? .semibold : .regular)
                     .disabled(item.rawValue > firstUnfinishedStep.rawValue)
             }
