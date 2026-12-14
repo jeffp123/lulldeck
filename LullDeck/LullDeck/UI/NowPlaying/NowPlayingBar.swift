@@ -134,6 +134,12 @@ struct NowPlayingBar: View {
             .foregroundStyle(model.navigator.showsNowPlaying ? Color.lullAmber : .secondary)
             .help("Now Playing and visualizer (⌘L)")
 
+            Button("Mini Player", systemImage: "pip") {
+                model.miniPlayer.toggle()
+            }
+            .foregroundStyle(model.miniPlayer.isVisible ? Color.lullAmber : .secondary)
+            .help(model.miniPlayer.isVisible ? "Hide the mini player (⌥⌘M)" : "Show the mini player (⌥⌘M)")
+
             if let uri = engine.state.item?.uri, let url = ContentLink.webURL(for: uri) {
                 Link(destination: url) {
                     Image(systemName: "arrow.up.forward.app")
