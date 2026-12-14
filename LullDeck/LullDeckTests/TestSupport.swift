@@ -76,17 +76,18 @@ enum Fixtures {
 /// Answers each request by looking at its URL, for code that sends requests in parallel.
 final class RoutedTransport: HTTPTransport, @unchecked Sendable {
     private let route: @Sendable (URLComponents) -> ScriptedTransport.Reply
-    private let log = OSAllocatedUnfairLock<[URL]>(initialState: [])
+    private let log = OSAllocatedUnfairLock<[URLRequest]>(initialState: [])
 
     init(_ route: @escaping @Sendable (URLComponents) -> ScriptedTransport.Reply) {
         self.route = route
     }
 
-    var urls: [URL] { log.withLock { $0 } }
+    var urls: [URL] { log.withLock { $0.map { $0.url! } } }
+    var requests: [URLRequest] { log.withLock { $0 } }
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let url = request.url!
-        log.withLock { $0.append(url) }
+        log.withLock { $0.append(request) }
         let reply = route(URLComponents(url: url, resolvingAgainstBaseURL: false)!)
         let response = HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1",
                                        headerFields: reply.headers)!

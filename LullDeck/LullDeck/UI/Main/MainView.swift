@@ -19,6 +19,9 @@ struct MainView: View {
             NowPlayingBar()
         }
         .frame(minWidth: 920, minHeight: 580)
+        .sheet(item: Bindable(model).newPlaylistRequest) { request in
+            PlaylistDetailsSheet(mode: .create(uris: request.uris))
+        }
         .onKeyPress(.space) {
             // Text fields handle Space themselves; this only sees it when focus is elsewhere.
             guard model.engine.status == .ready else { return .ignored }
@@ -31,6 +34,10 @@ struct MainView: View {
     private var root: some View {
         switch model.navigator.sidebar ?? .search {
         case .search: SearchView()
+        case .likedSongs: LikedSongsView()
+        case .savedAlbums: SavedAlbumsView()
+        case .followedArtists: FollowedArtistsView()
+        case .playlist(let id): PlaylistView(id: id).id(id)
         }
     }
 }

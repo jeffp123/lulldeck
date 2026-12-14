@@ -41,6 +41,21 @@ enum DebugProbe {
                 let groups = Dictionary(grouping: albums) { $0.albumType ?? "nil" }.mapValues(\.count)
                 note("artist '\(full.name)' discography=\(albums.count) groups=\(groups)")
             }
+            let liked = try await api.savedTracks(offset: 0)
+            let albums = try await api.savedAlbums(offset: 0)
+            let followed = try await api.followedArtists(after: nil)
+            let playlists = try await api.allMyPlaylists()
+            note("library liked=\(liked.total) (page \(liked.items.count), skipped \(liked.skippedItems)) albums=\(albums.total) followed=\(followed.total ?? -1) (cursor \(followed.after != nil)) playlists=\(playlists.count)")
+            let probeURIs = Array(liked.items.compactMap(\.track?.uri).prefix(2)) + ["spotify:track:0000000000000000000000"]
+            note("contains \(try await api.libraryContains(probeURIs).sorted { $0.key < $1.key }.map(\.value))")
+            if let mine = playlists.first(where: { $0.owner.id == model.account?.id }) {
+                for limit in [100, 50] {
+                    let ok = (try? await api.send("GET", "/playlists/\(mine.id)/items", query: ["limit": String(limit)])) != nil
+                    note("limits /playlists/{id}/items limit=\(limit) accepted=\(ok)")
+                }
+                let page = try await api.playlistItems(id: mine.id, offset: 0)
+                note("own playlist items=\(page.items.count) total=\(page.total) withTrack=\(page.items.filter { $0.track != nil }.count) snapshot=\(mine.snapshotId != nil)")
+            }
             let devices = try await api.devices()
             note("devices \(devices.map { "\($0.name)/\($0.type ?? "?")/active=\($0.isActive ?? false)/id=\($0.id != nil)" })")
         } catch {

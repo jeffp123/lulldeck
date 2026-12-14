@@ -21,9 +21,13 @@ nonisolated enum Route: Hashable, Sendable {
     }
 }
 
-/// The sidebar's places. Phase 3 adds the library and your playlists.
+/// The sidebar's places.
 nonisolated enum SidebarItem: Hashable, Sendable {
     case search
+    case likedSongs
+    case savedAlbums
+    case followedArtists
+    case playlist(id: String)
 }
 
 /// Where the main window is: sidebar selection plus the pushed pages.

@@ -55,8 +55,11 @@ struct ArtistView: View {
                 if let genres = artist.genres, !genres.isEmpty {
                     Text(genres.prefix(4).joined(separator: ", ")).foregroundStyle(.secondary)
                 }
-                OpenInSpotifyButton(url: artist.externalUrls?.spotify ?? ContentLink.webURL(for: artist.uri))
-                    .padding(.top, 6)
+                HStack {
+                    SaveButton(uri: artist.uri, style: .follow)
+                    OpenInSpotifyButton(url: artist.externalUrls?.spotify ?? ContentLink.webURL(for: artist.uri))
+                }
+                .padding(.top, 6)
             }
         }
     }

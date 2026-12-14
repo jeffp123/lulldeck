@@ -24,6 +24,9 @@ struct AlbumCard: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button("Play") { model.perform { try await model.engine.play(uri: album.uri) } }
+            Button(model.library.isSaved(album.uri) == true ? "Remove from Library" : "Save to Library") {
+                model.perform { try await model.library.toggleSaved(album.uri) }
+            }
             if let url = album.externalUrls?.spotify ?? ContentLink.webURL(for: album.uri) {
                 Link("Open in Spotify", destination: url)
             }

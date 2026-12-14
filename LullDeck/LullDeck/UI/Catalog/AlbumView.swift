@@ -47,7 +47,23 @@ struct AlbumView: View {
                         model.perform { try await model.engine.play(uri: album.uri) }
                     }
                     .buttonStyle(.borderedProminent)
+                    SaveButton(uri: album.uri)
+                        .font(.title2)
+                        .padding(.horizontal, 4)
                     OpenInSpotifyButton(url: album.externalUrls?.spotify ?? ContentLink.webURL(for: album.uri))
+                    Menu {
+                        AddToPlaylistMenu(uris: tracks.map(\.uri))
+                        Button("Add All to Queue") {
+                            let uris = tracks.map(\.uri)
+                            model.perform { for uri in uris { try await model.engine.addToQueue(uri: uri) } }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .accessibilityLabel("More")
                 }
                 .padding(.top, 6)
             }

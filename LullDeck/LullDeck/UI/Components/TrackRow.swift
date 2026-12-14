@@ -51,6 +51,10 @@ struct TrackRow: View {
                     .frame(maxWidth: 240, alignment: .leading)
             }
 
+            if track.isLocal != true {
+                HeartCell(uri: track.uri)
+            }
+
             Text(Formatting.duration(ms: track.durationMs))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
@@ -60,5 +64,27 @@ struct TrackRow: View {
         .opacity(track.isPlayable == false ? 0.45 : 1)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The heart column in track lists. The list checks saved state in batches, so this doesn't.
+struct HeartCell: View {
+    let uri: String
+
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let saved = model.library.isSaved(uri)
+        Button {
+            model.perform { try await model.library.toggleSaved(uri) }
+        } label: {
+            Image(systemName: saved == true ? "heart.fill" : "heart")
+                .foregroundStyle(saved == true ? Color.lullAmber : .secondary.opacity(0.6))
+        }
+        .buttonStyle(.plain)
+        .opacity(saved == nil ? 0 : 1)
+        .disabled(saved == nil)
+        .frame(width: 20)
+        .accessibilityLabel(saved == true ? "Remove from Liked Songs" : "Save to Liked Songs")
     }
 }

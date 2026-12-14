@@ -19,6 +19,9 @@ final class AppModel {
     let api: WebAPIClient
     let navigator = Navigator()
     let search: SearchModel
+    let library: LibraryModel
+    /// Track URIs waiting for the "New Playlist" sheet (from "Add to Playlist › New Playlist…").
+    var newPlaylistRequest: NewPlaylistRequest?
 
     private(set) var account: UserProfile?
     private(set) var tokens: WebAPITokens?
@@ -36,8 +39,10 @@ final class AppModel {
                                       storage: KeychainTokenStorage(keychain: keychain))
         api = WebAPIClient(authorizer: authorizer)
         search = SearchModel(api: api)
+        library = LibraryModel(api: api)
         soloist = SoloistManager(settings: settings, keychain: keychain)
         engine = SoloistEngine(manager: soloist, settings: settings)
+        library.userID = { [weak self] in self?.account?.id }
         engine.contextStarter = { [api] contextURI, itemURI in
             try await api.startPlayback(onDeviceNamed: SoloistManager.deviceName,
                                         contextURI: contextURI, offsetURI: itemURI)
@@ -120,6 +125,7 @@ final class AppModel {
         do {
             account = try await api.currentUser()
             tokens = await authorizer.currentTokens
+            await library.loadPlaylists()
         } catch WebAPIError.sessionExpired, WebAPIError.notSignedIn {
             tokens = nil
             account = nil
@@ -143,6 +149,7 @@ final class AppModel {
             Self.log.error("Disconnect: \(Self.message(for: error), privacy: .public)")
         }
         await api.clearCache()
+        library.reset()
         let fileManager = FileManager.default
         try? fileManager.removeItem(at: AppPaths.soloistCache)
         if forgetPlayerSession {
@@ -156,4 +163,10 @@ final class AppModel {
     static func message(for error: any Error) -> String {
         (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
     }
+}
+
+/// A request to show the New Playlist sheet, optionally with tracks to add.
+struct NewPlaylistRequest: Identifiable {
+    let id = UUID()
+    var uris: [String] = []
 }
