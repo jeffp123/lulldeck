@@ -24,3 +24,5 @@ Secrets.xcconfig
 soloist
 soloist-*
 *.soloist
+# ...but not LullDeck's own Soloist source folder (git matches "soloist" case-insensitively on macOS)
+!LullDeck/LullDeck/Playback/Soloist/
