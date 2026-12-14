@@ -124,9 +124,17 @@ struct SoloistSpike {
             return
         }
         let nextURI = (next.json["item"] as? [String: Any])?["uri"] as? String
-        let source = upcoming.first { (($0["item"] as? [String: Any])?["uri"] as? String) == nextURI }?["source"] as? String
-        log("autoplay", "RESULT: after the album ended Soloist moved to \(SoloistFormat.item(next.json["item"])), source \(source ?? "unknown")")
-        if source == "autoplay" || source == nil {
+        // Autoplay tracks are not listed in `upcoming` ahead of time (verified), so a track that wasn't
+        // listed, or a context that no longer matches the album, also counts as autoplay.
+        let entry = upcoming.first { (($0["item"] as? [String: Any])?["uri"] as? String) == nextURI }
+        let source = entry?["source"] as? String
+        let stateMark = socket.mark
+        try await socket.send("get_state")
+        let state = await socket.waitFor("playback_state", after: stateMark, timeout: .seconds(3))
+        let context = SoloistFormat.uri(state?.json["context"])
+        log("autoplay", "RESULT: after the album ended Soloist moved to \(SoloistFormat.item(next.json["item"])), "
+            + "listed in upcoming: \(entry != nil), source \(source ?? "none"), context now \(context)")
+        if source == "autoplay" || entry == nil || context != album {
             try await socket.send("pause")
             log("autoplay", "guard fired: sent pause")
         }

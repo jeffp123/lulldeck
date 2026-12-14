@@ -76,7 +76,8 @@ final class SoloistProcess: @unchecked Sendable {
             let data = handle.availableData
             guard !data.isEmpty else { return }
             for line in String(decoding: data, as: UTF8.self).split(separator: "\n")
-            where verbose || line.contains(" W [") || line.contains(" E [") || line.contains("expires in") {
+            where verbose || ((line.contains(" W [") || line.contains(" E [") || line.contains("expires in"))
+                              && !line.contains("TimeMeasurement")) {
                 print("  [soloist] " + line)
             }
         }

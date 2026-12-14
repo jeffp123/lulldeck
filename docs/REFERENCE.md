@@ -56,6 +56,7 @@ Events:
 - `track_changed` {`item`}, `playback_changed` {`status`}, `volume_changed` {`volume`}, `device_changed` {`is_active`, `device_name`}, `context_changed` {`context`}, `options_changed` {`options`}.
 - `position_sync` {`position`}: interpolate locally; `speed` 0 means not advancing.
 - `queue_changed` {`previous`, `upcoming`}: entries have `uid`, `source` (`context` / `queue` / `autoplay`), `item`. Broadcasts are capped at 10 entries; `get_queue` can return up to about 80 upcoming tracks.
+- **Verified event flow** (Phase 0, Soloist 2.0.0.25): `play {album uri}` and each `skip_next` produce `command_result`, `track_changed`, `queue_changed`, `playback_state` with `status: buffering` and `position.speed: 0`, then `playback_changed {status: playing}` and a `playback_state` with `speed: 1`, about 100 ms later. `context.uri` is the album URI. Default volume is 40. Broadcast `queue_changed` carried `previous=10` (capped) while `get_queue` returned `previous=17`. Soloist logs harmless `E ... TimeMeasurement for list_player_playback_latency was already built` lines on fast skips; ignore them.
 
 Metadata uses one envelope for every entity (no flat name/artist fields):
 
@@ -74,7 +75,11 @@ Cover sizes: `small`, `default`, `large`, `xlarge`. Parse defensively; treat mis
 
 ### Autoplay guard
 
-Setting "Stop when an album or playlist ends" (on by default): keep the latest `upcoming` list; when `track_changed` delivers an item whose matching queue entry has `source == "autoplay"`, send `pause`. Soloist has **no** CLI flag to disable Autoplay (verified: not in the Command line reference), and the WebSocket reference only lists `autoplay` as a queue source value. Whether the account-level Autoplay setting in Spotify's apps carries over to Soloist is **unverified**; the guard is required either way.
+Setting "Stop when an album or playlist ends" (on by default): keep the latest `upcoming` list; when `track_changed` delivers an item whose matching queue entry has `source == "autoplay"`, send `pause`.
+
+**Verified in Phase 0:** on an album's last track, `get_queue` returned **zero** upcoming entries. Autoplay tracks are *not* listed ahead of time, so the source check alone can't catch the first autoplay track. The guard must also pause when `track_changed` delivers an item that was **not** in the last `upcoming` list and the user didn't start it, or when `playback_state.context.uri` stops matching the context LullDeck started. What Soloist actually does when the album ends is still **unverified** (the test run was interrupted).
+
+Soloist has **no** CLI flag to disable Autoplay (verified: not in the Command line reference), and the WebSocket reference only lists `autoplay` as a queue source value. Whether the account-level Autoplay setting in Spotify's apps carries over to Soloist is **unverified**; the guard is required either way.
 
 ## 2. Spotify Web API (catalog, library, playlists)
 
