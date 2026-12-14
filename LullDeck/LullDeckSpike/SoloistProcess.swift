@@ -1,6 +1,7 @@
-// Phase 0 spike. Throwaway code: proves the idea, not the final design.
+// Phase 0 spike, kept as a debugging tool. Not app code: the app gets its own, tested versions.
 
 import Foundation
+import os
 
 /// Launches the user's Soloist binary as a child process and discovers its WebSocket endpoint.
 final class SoloistProcess: @unchecked Sendable {
@@ -66,16 +67,29 @@ final class SoloistProcess: @unchecked Sendable {
     private func start(extra: [String]) throws {
         process.executableURL = binary
         // No --api-key: Soloist uses the key stored by setup-api-key.
-        process.arguments = ["--device-name", deviceName, "--data-dir", dataDirectory.path] + extra
+        // Explicit cache dir: without it Soloist also used the shared ~/Library/Caches/soloist.
+        let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("LullDeck/Soloist", isDirectory: true)
+        process.arguments = ["--device-name", deviceName, "--data-dir", dataDirectory.path,
+                             "--cache-dir", cache.path] + extra
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = pipe
         // Soloist's info logs are very chatty; show only warnings and errors unless SOLOIST_VERBOSE is set.
         let verbose = ProcessInfo.processInfo.environment["SOLOIST_VERBOSE"] != nil
+        // Reads arrive in arbitrary chunks, so keep the unfinished tail and only filter whole lines.
+        let pending = OSAllocatedUnfairLock(initialState: "")
         pipe.fileHandleForReading.readabilityHandler = { handle in
             let data = handle.availableData
             guard !data.isEmpty else { return }
-            for line in String(decoding: data, as: UTF8.self).split(separator: "\n")
+            let lines = pending.withLock { tail -> [Substring] in
+                tail += String(decoding: data, as: UTF8.self)
+                guard let lastBreak = tail.lastIndex(of: "\n") else { return [] }
+                let complete = tail[..<lastBreak].split(separator: "\n")
+                tail = String(tail[tail.index(after: lastBreak)...])
+                return complete
+            }
+            for line in lines
             where verbose || ((line.contains(" W [") || line.contains(" E [") || line.contains("expires in"))
                               && !line.contains("TimeMeasurement")) {
                 print("  [soloist] " + line)

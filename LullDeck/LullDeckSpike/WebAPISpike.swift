@@ -1,4 +1,4 @@
-// Phase 0 spike. Throwaway code: proves the idea, not the final design.
+// Phase 0 spike, kept as a debugging tool. Not app code: the app gets its own, tested versions.
 
 import CryptoKit
 import Foundation

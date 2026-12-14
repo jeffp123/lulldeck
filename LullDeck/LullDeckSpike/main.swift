@@ -1,4 +1,4 @@
-// Phase 0 spike for LullDeck. Throwaway code: proves the risky pieces before any UI.
+// Phase 0 spike for LullDeck, kept as a debugging tool. Proves the risky pieces outside the app.
 //
 // Secrets never touch a command line or the repo. The Soloist key is prompted for without echo
 // (or read from SOLOIST_API_KEY) and handed to `soloist setup-api-key` over stdin; Soloist keeps it

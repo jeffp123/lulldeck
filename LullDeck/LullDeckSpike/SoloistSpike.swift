@@ -1,4 +1,4 @@
-// Phase 0 spike. Throwaway code: proves the idea, not the final design.
+// Phase 0 spike, kept as a debugging tool. Not app code: the app gets its own, tested versions.
 
 import Foundation
 
@@ -58,10 +58,13 @@ struct SoloistSpike {
     func transportChecks() async throws {
         try await expect("pause", [:], event: "playback_changed") { ($0.json["status"] as? String) == "paused" }
         try await expect("play", [:], event: "playback_changed") { ($0.json["status"] as? String) == "playing" }
+        // Events only fire on a change, so move away from the default (40) and back.
+        try await expect("set_volume", ["volume": 30], event: "volume_changed")
         try await expect("set_volume", ["volume": 40], event: "volume_changed")
         try await expect("seek", ["position_ms": 30_000], event: "position_sync")
         try await expect("skip_next", [:], event: "track_changed")
         try await expect("skip_prev", [:], event: "track_changed")
+        try await expect("set_shuffle", ["enabled": true], event: "options_changed")
         try await expect("set_shuffle", ["enabled": false], event: "options_changed")
     }
 
@@ -134,9 +137,14 @@ struct SoloistSpike {
         let context = SoloistFormat.uri(state?.json["context"])
         log("autoplay", "RESULT: after the album ended Soloist moved to \(SoloistFormat.item(next.json["item"])), "
             + "listed in upcoming: \(entry != nil), source \(source ?? "none"), context now \(context)")
-        if source == "autoplay" || entry == nil || context != album {
+        // Verified: with no Autoplay, Soloist reloads the album at track 1 *paused*. Only act if
+        // something unlisted is actually playing.
+        let playing = (state?.json["status"] as? String) == "playing"
+        if playing && (source == "autoplay" || entry == nil || context != album) {
             try await socket.send("pause")
             log("autoplay", "guard fired: sent pause")
+        } else {
+            log("autoplay", "guard idle: status \(state?.json["status"] ?? "?"), nothing to stop")
         }
     }
 
