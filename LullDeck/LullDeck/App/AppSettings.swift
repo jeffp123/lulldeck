@@ -8,6 +8,7 @@ final class AppSettings {
         static let clientID = "spotifyClientID"
         static let soloistPath = "soloistBinaryPath"
         static let stopAtContextEnd = "stopWhenContextEnds"
+        static let setupFinished = "setupFinished"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -27,11 +28,17 @@ final class AppSettings {
         didSet { defaults.set(stopAtContextEnd, forKey: Key.stopAtContextEnd) }
     }
 
+    /// The first-run setup has been completed once (sign-in, Soloist, pairing).
+    var setupFinished: Bool {
+        didSet { defaults.set(setupFinished, forKey: Key.setupFinished) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         clientID = defaults.string(forKey: Key.clientID) ?? ""
         soloistPath = defaults.string(forKey: Key.soloistPath)
         stopAtContextEnd = defaults.object(forKey: Key.stopAtContextEnd) as? Bool ?? true
+        setupFinished = defaults.bool(forKey: Key.setupFinished)
     }
 
     var trimmedClientID: String {

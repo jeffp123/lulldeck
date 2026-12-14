@@ -122,6 +122,7 @@ final class SoloistManager {
         guard let binary = binaryURL else { throw Failure(errorDescription: "Choose the Soloist program first.") }
         if case .running(let url) = processState { return url }
         try AppPaths.createUserFolders()
+        await stopOrphanedDaemon()
         for name in ["ws.port", "ws.addr"] {
             try? FileManager.default.removeItem(at: AppPaths.soloistData.appendingPathComponent(name))
         }
@@ -138,6 +139,7 @@ final class SoloistManager {
         processState = .starting
         try daemon.run()
         process = daemon
+        try? String(daemon.processIdentifier).write(to: pidFile, atomically: true, encoding: .utf8)
         Self.log.info("Soloist launched, pid \(daemon.processIdentifier)")
 
         let url = try await waitForWebSocket(of: daemon)
@@ -163,12 +165,35 @@ final class SoloistManager {
          "--cache-dir", AppPaths.soloistCache.path]
     }
 
+    private var pidFile: URL {
+        AppPaths.soloistData.appendingPathComponent("lulldeck.pid")
+    }
+
+    /// If LullDeck crashed, its Soloist may still be running on the same data folder.
+    /// Stop it, but only if that PID really is the Soloist binary we launch.
+    private func stopOrphanedDaemon() async {
+        guard let text = try? String(contentsOf: pidFile, encoding: .utf8),
+              let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 0,
+              let binary = binaryURL else { return }
+        defer { try? FileManager.default.removeItem(at: pidFile) }
+        var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
+        guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return }
+        let path = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+        guard URL(fileURLWithPath: path).resolvingSymlinksInPath() == binary.resolvingSymlinksInPath() else { return }
+        Self.log.notice("Stopping Soloist left over from a previous run, pid \(pid)")
+        kill(pid, SIGTERM)
+        for _ in 0..<30 where kill(pid, 0) == 0 {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+    }
+
     private static let expiredMessage =
         "This Soloist build has expired. Download a newer one from Spotify for Developers."
 
     private func processDidExit(_ finished: Process, status: Int32) {
         guard finished === process else { return }
         process = nil
+        try? FileManager.default.removeItem(at: pidFile)
         if stopRequested {
             processState = .stopped
         } else {
