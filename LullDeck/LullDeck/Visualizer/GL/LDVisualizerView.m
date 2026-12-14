@@ -84,7 +84,8 @@
 - (void)step:(CADisplayLink *)link {
     // Don't spend GPU time on a hidden or fully covered window.
     if (self.isHiddenOrHasHiddenAncestor || !(self.window.occlusionState & NSWindowOcclusionStateVisible)) return;
-    [self renderNow];
+    // Draw through drawRect: so it also works when AppKit makes the view layer-backed (SwiftUI does).
+    [self setNeedsDisplay:YES];
 }
 
 - (void)renderNow {
@@ -124,10 +125,6 @@
 
 - (void)drawRect:(NSRect)dirtyRect {
     [self renderNow];
-}
-
-- (BOOL)isOpaque {
-    return YES;
 }
 
 - (void)mouseDown:(NSEvent *)event {

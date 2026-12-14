@@ -24,6 +24,8 @@ nonisolated final class ProcessTap: @unchecked Sendable {
 
     let ring: SampleRing
     private(set) var sampleRate: Double = 48_000
+    /// The output device the tap device was built around; if the default changes, restart.
+    private(set) var outputDeviceUID: String?
     private var tapID = AudioObjectID(kAudioObjectUnknown)
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
     private var ioProcID: AudioDeviceIOProcID?
@@ -70,6 +72,7 @@ nonisolated final class ProcessTap: @unchecked Sendable {
 
         do {
             let outputUID = try Self.defaultOutputDeviceUID()
+            outputDeviceUID = outputUID
             let aggregate: [String: Any] = [
                 kAudioAggregateDeviceNameKey: "LullDeck Tap",
                 kAudioAggregateDeviceUIDKey: UUID().uuidString,
@@ -135,7 +138,7 @@ nonisolated final class ProcessTap: @unchecked Sendable {
         }
     }
 
-    private static func defaultOutputDeviceUID() throws -> String {
+    static func defaultOutputDeviceUID() throws -> String {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDefaultSystemOutputDevice,
             mScope: kAudioObjectPropertyScopeGlobal,

@@ -34,13 +34,19 @@ nonisolated enum SidebarItem: Hashable, Sendable {
 @Observable
 final class Navigator {
     var sidebar: SidebarItem? = .search {
-        didSet { if sidebar != oldValue { path = [] } }
+        didSet {
+            if sidebar != oldValue { path = [] }
+            showsNowPlaying = false
+        }
     }
     var path: [Route] = []
+    /// The Now Playing page (big visualizer) covers the sidebar and pages while shown.
+    var showsNowPlaying = false
     /// Bumped to ask the search field to take focus (⌘F).
     private(set) var searchFocusRequest = 0
 
     func open(_ route: Route) {
+        showsNowPlaying = false
         guard path.last != route else { return }
         path.append(route)
     }
@@ -50,6 +56,7 @@ final class Navigator {
     }
 
     func focusSearch() {
+        showsNowPlaying = false
         sidebar = .search
         path = []
         searchFocusRequest += 1

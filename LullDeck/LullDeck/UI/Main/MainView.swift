@@ -7,14 +7,18 @@ struct MainView: View {
     var body: some View {
         @Bindable var navigator = model.navigator
         VStack(spacing: 0) {
-            NavigationSplitView {
-                SidebarView()
-            } detail: {
-                NavigationStack(path: $navigator.path) {
-                    root
-                        .navigationDestination(for: Route.self) { RouteView(route: $0) }
+            if navigator.showsNowPlaying {
+                NowPlayingView()
+            } else {
+                NavigationSplitView {
+                    SidebarView()
+                } detail: {
+                    NavigationStack(path: $navigator.path) {
+                        root
+                            .navigationDestination(for: Route.self) { RouteView(route: $0) }
+                    }
+                    .safeAreaInset(edge: .top, spacing: 0) { StatusBanner() }
                 }
-                .safeAreaInset(edge: .top, spacing: 0) { StatusBanner() }
             }
             NowPlayingBar()
         }

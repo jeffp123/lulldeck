@@ -8,6 +8,14 @@ struct PlaybackCommands: Commands {
         CommandGroup(after: .sidebar) {
             Button("Search") { model.navigator.focusSearch() }
                 .keyboardShortcut("f")
+            Button(model.navigator.showsNowPlaying ? "Hide Now Playing" : "Show Now Playing") {
+                model.navigator.showsNowPlaying.toggle()
+            }
+            .keyboardShortcut("l")
+            Button("Next Visualizer") { model.visualizers.cycle() }
+                .keyboardShortcut("]")
+            Button("Previous Visualizer") { model.visualizers.cycle(by: -1) }
+                .keyboardShortcut("[")
         }
         CommandMenu("Controls") {
             Button(model.engine.state.status.isAudible ? "Pause" : "Play") { togglePlayPause(model) }

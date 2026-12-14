@@ -6,6 +6,7 @@ struct SettingsView: View {
         TabView {
             Tab("Account", systemImage: "person.crop.circle") { AccountSettings() }
             Tab("Player", systemImage: "hifispeaker") { PlayerSettings() }
+            Tab("Visualizer", systemImage: "waveform.path") { VisualizerSettings() }
             Tab("Diagnostics", systemImage: "stethoscope") { DiagnosticsSettings() }
         }
         .frame(width: 540, height: 420)

@@ -20,8 +20,21 @@ struct NowPlayingBar: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background { background }
         .overlay(alignment: .top) { Divider() }
+    }
+
+    /// The bar's material, with the current visualizer faintly behind it while something plays.
+    private var background: some View {
+        ZStack {
+            Rectangle().fill(.bar)
+            if model.visualizers.showsInNowPlayingBar, !model.navigator.showsNowPlaying, engine.state.item != nil {
+                VisualizerSurface(model: model.visualizers, cyclesOnClick: false, reportsErrors: false)
+                    .opacity(0.28)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     @ViewBuilder
@@ -114,6 +127,12 @@ struct NowPlayingBar: View {
             }
             .foregroundStyle(engine.state.repeatMode == .off ? .secondary : Color.lullAmber)
             .help("Repeat: \(engine.state.repeatMode.rawValue)")
+
+            Button("Now Playing", systemImage: "waveform.path") {
+                model.navigator.showsNowPlaying.toggle()
+            }
+            .foregroundStyle(model.navigator.showsNowPlaying ? Color.lullAmber : .secondary)
+            .help("Now Playing and visualizer (⌘L)")
 
             if let uri = engine.state.item?.uri, let url = ContentLink.webURL(for: uri) {
                 Link(destination: url) {

@@ -20,6 +20,7 @@ final class AppModel {
     let navigator = Navigator()
     let search: SearchModel
     let library: LibraryModel
+    let visualizers: VisualizerModel
     /// Track URIs waiting for the "New Playlist" sheet (from "Add to Playlist › New Playlist…").
     var newPlaylistRequest: NewPlaylistRequest?
 
@@ -40,8 +41,12 @@ final class AppModel {
         api = WebAPIClient(authorizer: authorizer)
         search = SearchModel(api: api)
         library = LibraryModel(api: api)
-        soloist = SoloistManager(settings: settings, keychain: keychain)
-        engine = SoloistEngine(manager: soloist, settings: settings)
+        let soloist = SoloistManager(settings: settings, keychain: keychain)
+        let engine = SoloistEngine(manager: soloist, settings: settings)
+        self.soloist = soloist
+        self.engine = engine
+        let audio = AudioCapture(playerPID: { soloist.pid }, isPlaying: { engine.state.status.isAudible })
+        visualizers = VisualizerModel(audio: audio)
         library.userID = { [weak self] in self?.account?.id }
         engine.contextStarter = { [api] contextURI, itemURI in
             try await api.startPlayback(onDeviceNamed: SoloistManager.deviceName,
