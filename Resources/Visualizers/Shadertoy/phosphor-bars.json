@@ -1,0 +1,7 @@
+{
+  "title": "Phosphor Bars",
+  "author": "LullDeck",
+  "license": "MIT",
+  "bufferA": { "file": "phosphor-bars.bufferA.glsl", "channels": ["audio", "bufferA"] },
+  "image": { "channels": ["bufferA"] }
+}

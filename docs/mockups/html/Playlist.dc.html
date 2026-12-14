@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LullDeck playlist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0b0c}
+a{color:#46e08a}a:hover{color:#7ff0ad}
+@keyframes eq{0%,100%{transform:scaleY(.22)}35%{transform:scaleY(1)}65%{transform:scaleY(.55)}}
+.bar{transform-origin:bottom;animation:eq 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.bar{animation:none}}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; background: #141416; color: #ededf0; font-family: Inter, -apple-system, system-ui, sans-serif; font-size: 13px; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2e">
+  <div style="display: flex; flex: 1; min-height: 0">
+    <nav aria-label="Sections" style="width: 232px; flex-shrink: 0; background: #1b1b1e; border-right: 1px solid #2a2a2e; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px">
+      <div aria-hidden="true" style="display: flex; gap: 8px; padding: 0 6px 18px">
+        <span style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f57"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #febc2e"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #28c840"></span>
+      </div>
+      <div style="padding: 0 8px 14px; font-weight: 700; letter-spacing: 0.32em; font-size: 12px; color: #46e08a">LULLDECK</div>
+      <a href="Main.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #c9c9d0; text-decoration: none">Search</a>
+      <div style="padding: 16px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #8a8a93">LIBRARY</div>
+      <a href="Main.dc.html" style="padding: 8px 10px; border-radius: 8px; color: #c9c9d0; text-decoration: none">Liked Songs</a>
+      <a href="Main.dc.html" style="padding: 8px 10px; border-radius: 8px; color: #c9c9d0; text-decoration: none">Albums</a>
+      <a href="Main.dc.html" style="padding: 8px 10px; border-radius: 8px; color: #c9c9d0; text-decoration: none">Artists</a>
+      <div style="padding: 16px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #8a8a93; display: flex; justify-content: space-between; align-items: center">PLAYLISTS<button aria-label="New playlist" style="background: none; border: none; color: #c9c9d0; padding: 0; width: 20px; height: 20px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg></button></div>
+      <label style="display: flex; align-items: center; gap: 8px; margin: 0 4px 6px; height: 30px; padding: 0 10px; border-radius: 7px; background: #141416; border: 1px solid #2f2f35; color: #8a8a93; font-size: 12px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg><input placeholder="Filter playlists" aria-label="Filter playlists" style="flex: 1; min-width: 0; background: none; border: none; outline: none; color: #ededf0; font: inherit"></label>
+      <sc-for list="{{playlists}}" as="p" hint-placeholder-count="7">
+        <a href="Playlist.dc.html" style="padding: 7px 10px; border-radius: 8px; color: {{p.color}}; background: {{p.bg}}; font-weight: {{p.weight}}; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</a>
+      </sc-for>
+    </nav>
+    <main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 28px 32px 0; display: flex; flex-direction: column; gap: 20px">
+      <header style="display: flex; gap: 24px; align-items: flex-end">
+        <div aria-hidden="true" style="width: 148px; height: 148px; flex-shrink: 0; border-radius: 8px; overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+          <div style="background: #c9b48a"></div><div style="background: #3e5f73"></div><div style="background: #b5603a"></div><div style="background: #2b2b30"></div>
+        </div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #8a8a93">YOUR PLAYLIST</span>
+          <h1 style="margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.02em">Late night coding</h1>
+          <p style="margin: 0; color: #9a9aa3">Low drums, long tones, nothing with words. · 8 tracks · 38 min</p>
+          <div style="display: flex; gap: 10px; margin-top: 6px">
+            <button style="height: 36px; padding: 0 20px; border-radius: 18px; border: none; background: #46e08a; color: #0d1f14; font-weight: 700">Play</button>
+            <button style="height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid #34343a; background: none; color: #ededf0">Shuffle</button>
+            <button style="height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid #34343a; background: none; color: #ededf0">Edit details</button>
+          </div>
+        </div>
+      </header>
+      <section aria-label="Tracks" style="display: flex; flex-direction: column">
+        <div style="display: flex; gap: 14px; padding: 0 10px 6px; border-bottom: 1px solid #2a2a2e; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #8a8a93"><span style="width: 16px"></span><span style="width: 18px; text-align: right">#</span><span style="flex: 1">TITLE</span><span style="width: 170px">ALBUM</span><span style="width: 40px; text-align: right">TIME</span><span style="width: 28px"></span></div>
+        <sc-for list="{{tracks}}" as="t" hint-placeholder-count="8">
+          <div style="display: flex; align-items: center; gap: 14px; height: 38px; padding: 0 10px; border-radius: 8px; background: {{t.bg}}">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="#5a5a62" aria-hidden="true"><circle cx="6" cy="4" r="1.2"></circle><circle cx="10" cy="4" r="1.2"></circle><circle cx="6" cy="8" r="1.2"></circle><circle cx="10" cy="8" r="1.2"></circle><circle cx="6" cy="12" r="1.2"></circle><circle cx="10" cy="12" r="1.2"></circle></svg>
+            <span style="width: 18px; text-align: right; color: {{t.numColor}}; font-variant-numeric: tabular-nums">{{t.n}}</span>
+            <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 500; color: {{t.titleColor}}">{{t.title}}</span><span style="color: #9a9aa3"> · {{t.artist}}</span></span>
+            <span style="width: 170px; color: #9a9aa3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.album}}</span>
+            <span style="width: 40px; text-align: right; color: #9a9aa3; font-variant-numeric: tabular-nums">{{t.len}}</span>
+            <button aria-label="Remove from playlist" style="width: 28px; height: 28px; border-radius: 6px; border: none; background: none; color: #8a8a93"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
+          </div>
+        </sc-for>
+        <label style="display: flex; align-items: center; gap: 10px; margin-top: 10px; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px dashed #3a3a40; color: #9a9aa3"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg><input placeholder="Add tracks: search, or drag them here from anywhere" aria-label="Add tracks" style="flex: 1; background: none; border: none; outline: none; color: #ededf0; font: inherit"></label>
+      </section>
+    </main>
+    <aside aria-label="Up next" style="width: 264px; flex-shrink: 0; border-left: 1px solid #2a2a2e; box-sizing: border-box; padding: 28px 18px 0; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #9a9aa3">QUEUE</h2>
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #46e08a; margin-top: 6px">ADDED BY YOU</span>
+      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 500">Dayvan Cowboy</span><span style="color: #9a9aa3; font-size: 12px">Boards of Canada</span></div>
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #8a8a93; margin-top: 10px">NEXT FROM LATE NIGHT CODING</span>
+      <sc-for list="{{upnext}}" as="u" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 1px; padding: 4px 0"><span style="font-weight: 500">{{u.title}}</span><span style="color: #9a9aa3; font-size: 12px">{{u.artist}}</span></div>
+      </sc-for>
+      <p style="margin: auto 0 18px; color: #8a8a93; font-size: 12px; line-height: 1.5">When this playlist ends, playback stops. No autoplay.</p>
+    </aside>
+  </div>
+  <footer style="position: relative; height: 88px; flex-shrink: 0; border-top: 1px solid #2a2a2e; background: #101012; display: flex; align-items: center; gap: 24px; padding: 0 20px; box-sizing: border-box; overflow: hidden">
+    <div aria-hidden="true" style="position: absolute; inset: 10px 0 0 0; display: flex; align-items: flex-end; gap: 3px; opacity: 0.2; pointer-events: none">
+      <sc-for list="{{bars}}" as="b" hint-placeholder-count="64">
+        <div class="bar" style="flex: 1; height: {{b.h}}%; animation-delay: {{b.d}}s; animation-duration: {{b.s}}s; background: linear-gradient(to top, #46e08a 0%, #46e08a 55%, #f2c94c 80%, #ff5d55 100%)"></div>
+      </sc-for>
+    </div>
+    <div style="position: relative; display: flex; align-items: center; gap: 12px; width: 300px">
+      <div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 4px; background: #c9b48a; position: relative; overflow: hidden; flex-shrink: 0"><div style="position: absolute; width: 60%; height: 60%; left: 20%; top: 20%; border-radius: 50%; background: #7a5a3a"></div></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 14px">Roygbiv</span><span style="color: #9a9aa3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Boards of Canada · Music Has the Right to Children</span></div>
+    </div>
+    <div style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 18px">
+        <button aria-label="Previous" style="background: none; border: none; color: #c9c9d0; width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 3h2v10H3zM14 3v10L6 8z"></path></svg></button>
+        <button aria-label="Pause" style="width: 40px; height: 40px; border-radius: 50%; border: none; background: #ededf0; color: #141416"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"></path></svg></button>
+        <button aria-label="Next" style="background: none; border: none; color: #c9c9d0; width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11 3h2v10h-2zM2 3v10l8-5z"></path></svg></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px">
+        <span style="font-family: VT323, monospace; font-size: 20px; color: #46e08a">01:12</span>
+        <div style="flex: 1; height: 4px; border-radius: 2px; background: #2f2f35"><div style="width: 48%; height: 4px; border-radius: 2px; background: #ededf0"></div></div>
+        <span style="font-family: VT323, monospace; font-size: 20px; color: #9a9aa3">02:31</span>
+      </div>
+    </div>
+    <div style="position: relative; display: flex; align-items: center; gap: 6px; width: 300px; justify-content: flex-end">
+      <button aria-label="Visualizer mode: spectrum" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #34343a; background: #18181b; color: #46e08a; font-family: VT323, monospace; font-size: 17px">SPEC</button>
+      <button aria-label="Queue" style="background: #2a2a2f; border: none; border-radius: 6px; color: #46e08a; width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h7"></path></svg></button>
+      <button aria-label="Mini player" style="background: none; border: none; color: #c9c9d0; width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"></rect><rect x="8" y="8" width="5" height="3.5" fill="currentColor" stroke="none"></rect></svg></button>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#c9c9d0" stroke-width="1.6" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"></path></svg>
+      <div style="width: 84px; height: 4px; border-radius: 2px; background: #2f2f35"><div style="width: 70%; height: 4px; border-radius: 2px; background: #c9c9d0"></div></div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      ['Xtal', 'Aphex Twin', 'Selected Ambient Works 85-92', '4:51'],
+      ['Roygbiv', 'Boards of Canada', 'Music Has the Right to Children', '2:31'],
+      ['A Walk', 'Tycho', 'Dive', '5:17'],
+      ['Kiara', 'Bonobo', 'Black Sands', '3:50'],
+      ['Angel Echoes', 'Four Tet', 'There Is Love in You', '4:02'],
+      ['Archangel', 'Burial', 'Untrue', '3:58'],
+      ['Open Eye Signal', 'Jon Hopkins', 'Immunity', '7:48'],
+      ['An Ending (Ascent)', 'Brian Eno', 'Apollo', '4:26']
+    ];
+    const tracks = rows.map((r, i) => ({ n: i === 1 ? '▶' : String(i + 1), title: r[0], artist: r[1], album: r[2], len: r[3], bg: i === 1 ? '#1d2a22' : 'transparent', numColor: i === 1 ? '#46e08a' : '#8a8a93', titleColor: i === 1 ? '#46e08a' : '#ededf0' }));
+    const upnext = rows.slice(2, 7).map(r => ({ title: r[0], artist: r[1] }));
+    const playlists = ['Late night coding', 'Sunday records', 'Ambient for focus', 'Warp 1989 to 1999', 'Road trip, side A', 'Kitchen radio', 'Found in 2026'].map((name, i) => ({ name, color: i === 0 ? '#ededf0' : '#c9c9d0', bg: i === 0 ? '#2a2a2f' : 'transparent', weight: i === 0 ? 600 : 400 }));
+    const bars = Array.from({ length: 64 }, (_, i) => ({ h: 30 + ((i * 37) % 70), d: ((i * 0.13) % 1.2).toFixed(2), s: (0.8 + ((i * 7) % 9) / 10).toFixed(2) }));
+    return { tracks, upnext, playlists, bars };
+  }
+}
+</script>
+</body>
+</html>

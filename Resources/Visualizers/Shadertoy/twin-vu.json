@@ -1,0 +1,6 @@
+{
+  "title": "Twin VU",
+  "author": "LullDeck",
+  "license": "MIT",
+  "image": { "channels": ["audio"] }
+}

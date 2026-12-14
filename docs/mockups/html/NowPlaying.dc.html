@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LullDeck now playing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0b0c}
+a{color:#46e08a}a:hover{color:#7ff0ad}
+@keyframes eq{0%,100%{transform:scaleY(.25)}35%{transform:scaleY(1)}65%{transform:scaleY(.6)}}
+@keyframes needle{0%,100%{transform:rotate(-38deg)}30%{transform:rotate(12deg)}55%{transform:rotate(-8deg)}80%{transform:rotate(22deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-12px) scale(1.25)}}
+.bar{transform-origin:bottom;animation:eq 1.2s ease-in-out infinite}
+.needle{transform-box:view-box;transform-origin:70px 92px;animation:needle 1.6s ease-in-out infinite}
+.spin{animation:spin 14s linear infinite}.drift{animation:drift 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.bar,.needle,.spin,.drift{animation:none}}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; background: #141416; color: #ededf0; font-family: Inter, -apple-system, system-ui, sans-serif; font-size: 13px; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2e">
+  <div style="height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid #2a2a2e; background: #1b1b1e">
+    <div aria-hidden="true" style="display: flex; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f57"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #febc2e"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #28c840"></span></div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; color: #c9c9d0; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 2L4 7l5 5"></path></svg>Back to search</a>
+    <span style="margin-left: auto; font-weight: 700; letter-spacing: 0.32em; font-size: 12px; color: #46e08a">LULLDECK</span>
+  </div>
+  <section aria-label="Now playing" style="position: relative; height: 470px; flex-shrink: 0; background: #0c0c0e; overflow: hidden">
+    <div aria-hidden="true" style="position: absolute; left: 420px; right: 40px; bottom: 40px; top: 40px; display: flex; align-items: flex-end; gap: 6px">
+      <sc-for list="{{bigbars}}" as="b" hint-placeholder-count="28">
+        <div style="flex: 1; height: 100%; position: relative">
+          <div style="position: absolute; left: 0; right: 0; bottom: {{b.cap}}%; height: 4px; background: #ededf0; opacity: 0.85"></div>
+          <div class="bar" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{b.h}}%; animation-delay: {{b.d}}s; animation-duration: {{b.s}}s; background: repeating-linear-gradient(to top, transparent 0 7px, #0c0c0e 7px 10px), linear-gradient(to top, #46e08a 0%, #46e08a 55%, #f2c94c 78%, #ff5d55 100%); background-size: 100% 390px; background-position: bottom"></div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="position: absolute; left: 48px; top: 48px; width: 340px; display: flex; flex-direction: column; gap: 14px">
+      <div aria-hidden="true" style="width: 220px; height: 220px; border-radius: 6px; background: #c9b48a; position: relative; overflow: hidden; box-shadow: 0 0 0 1px #2a2a2e"><div style="position: absolute; width: 60%; height: 60%; left: 20%; top: 20%; border-radius: 50%; background: #7a5a3a"></div></div>
+      <h1 style="margin: 4px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Roygbiv</h1>
+      <p style="margin: -8px 0 0; color: #c9c9d0; font-size: 15px">Boards of Canada</p>
+      <p style="margin: -8px 0 0; color: #9a9aa3">Music Has the Right to Children · 1998</p>
+      <div style="display: flex; align-items: baseline; gap: 10px; font-family: VT323, monospace"><span style="font-size: 44px; color: #46e08a; line-height: 1">01:12</span><span style="font-size: 24px; color: #8a8a93">/ 02:31</span></div>
+    </div>
+    <span style="position: absolute; right: 40px; top: 16px; font-family: VT323, monospace; font-size: 18px; color: #46e08a; letter-spacing: 0.08em">SPECTRUM · 28 BANDS · CLICK TO CYCLE</span>
+  </section>
+  <div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 22px 32px 26px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #9a9aa3">VISUALIZER MODES</h2><span style="color: #8a8a93; font-size: 12px">Fed by a Core Audio tap on Soloist: real FFT, real levels</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; flex: 1; min-height: 0">
+      <button aria-pressed="true" style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; border: 2px solid #46e08a; background: #101012; color: #ededf0; text-align: left">
+        <span aria-hidden="true" style="flex: 1; width: 100%; display: flex; align-items: flex-end; gap: 3px; background: #0c0c0e; border-radius: 6px; padding: 10px; box-sizing: border-box">
+          <sc-for list="{{smallbars}}" as="b" hint-placeholder-count="20"><span class="bar" style="flex: 1; height: {{b.h}}%; animation-delay: {{b.d}}s; background: repeating-linear-gradient(to top, transparent 0 4px, #0c0c0e 4px 6px), linear-gradient(to top, #46e08a 0%, #46e08a 55%, #f2c94c 80%, #ff5d55 100%); background-size: 100% 150px; background-position: bottom"></span></sc-for>
+        </span>
+        <span style="font-weight: 600">Spectrum</span>
+      </button>
+      <button style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid #2f2f35; background: #101012; color: #ededf0; text-align: left">
+        <span aria-hidden="true" style="flex: 1; width: 100%; background: #07130c; border-radius: 6px; position: relative; overflow: hidden; background-image: linear-gradient(#123320 1px, transparent 1px), linear-gradient(90deg, #123320 1px, transparent 1px); background-size: 24px 24px">
+          <svg viewBox="0 0 260 150" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 4px #46e08a)"><path d="M0 75 L4 95.0 L8 101.8 L12 98.0 L16 97.7 L20 107.1 L24 116.2 L28 111.7 L32 94.6 L36 79.8 L40 77.7 L44 81.9 L48 78.6 L52 65.3 L56 54.8 L60 58.8 L64 72.4 L68 80.2 L72 75.4 L76 67.7 L80 69.9 L84 80.4 L88 85.0 L92 74.8 L96 58.3 L100 50.8 L104 55.3 L108 59.7 L112 53.5 L116 42.4 L120 41.5 L124 55.9 L128 74.2 L132 82.6 L136 81.9 L140 85.4 L144 100.3 L148 117.3 L152 121.2 L156 110.5 L160 98.5 L164 96.5 L168 99.5 L172 93.7 L176 75.6 L180 57.5 L184 53.1 L188 60.2 L192 64.6 L196 58.5 L200 50.5 L204 54.0 L208 68.9 L212 80.8 L216 78.7 L220 68.6 L224 65.0 L228 71.9 L232 77.9 L236 71.2 L240 56.0 L244 47.7 L248 54.1 L252 66.0 L256 69.6 L260 64.9" fill="none" stroke="#7dffb0" stroke-width="2"></path></svg>
+        </span>
+        <span style="font-weight: 600">Oscilloscope</span>
+      </button>
+      <button style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid #2f2f35; background: #101012; color: #ededf0; text-align: left">
+        <span aria-hidden="true" style="flex: 1; width: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; background: #1a1712; border-radius: 6px; padding: 8px; box-sizing: border-box">
+          <svg viewBox="0 0 140 104" style="width: 48%; background: #efe3c4; border-radius: 4px"><path d="M22 78 A56 56 0 0 1 118 78" fill="none" stroke="#3b2f22" stroke-width="1.5"></path><path d="M100 52 A56 56 0 0 1 118 78" fill="none" stroke="#c8352b" stroke-width="4"></path><g stroke="#3b2f22" stroke-width="1.2"><path d="M30 64l4 3"></path><path d="M50 46l2 4"></path><path d="M70 40v5"></path><path d="M90 46l-2 4"></path><path d="M110 64l-4 3"></path></g><text x="70" y="70" text-anchor="middle" font-size="12" font-family="Georgia, serif" fill="#3b2f22">VU</text><text x="70" y="100" text-anchor="middle" font-size="9" font-family="Inter, sans-serif" fill="#6b5a45">L</text><line class="needle" x1="70" y1="92" x2="70" y2="30" stroke="#1d1a16" stroke-width="1.6"></line><circle cx="70" cy="92" r="4" fill="#1d1a16"></circle></svg>
+          <svg viewBox="0 0 140 104" style="width: 48%; background: #efe3c4; border-radius: 4px"><path d="M22 78 A56 56 0 0 1 118 78" fill="none" stroke="#3b2f22" stroke-width="1.5"></path><path d="M100 52 A56 56 0 0 1 118 78" fill="none" stroke="#c8352b" stroke-width="4"></path><g stroke="#3b2f22" stroke-width="1.2"><path d="M30 64l4 3"></path><path d="M50 46l2 4"></path><path d="M70 40v5"></path><path d="M90 46l-2 4"></path><path d="M110 64l-4 3"></path></g><text x="70" y="70" text-anchor="middle" font-size="12" font-family="Georgia, serif" fill="#3b2f22">VU</text><text x="70" y="100" text-anchor="middle" font-size="9" font-family="Inter, sans-serif" fill="#6b5a45">R</text><line class="needle" style="animation-delay: -0.4s" x1="70" y1="92" x2="70" y2="30" stroke="#1d1a16" stroke-width="1.6"></line><circle cx="70" cy="92" r="4" fill="#1d1a16"></circle></svg>
+        </span>
+        <span style="font-weight: 600">VU meters</span>
+      </button>
+      <button style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid #2f2f35; background: #101012; color: #ededf0; text-align: left">
+        <span aria-hidden="true" style="flex: 1; width: 100%; border-radius: 6px; position: relative; overflow: hidden; background: #08040f">
+          <span class="spin" style="position: absolute; inset: -40%; background: conic-gradient(from 0deg, #3a0ca3, #f72585, #ffb703, #4cc9f0, #3a0ca3); filter: blur(22px); opacity: 0.75"></span>
+          <span class="drift" style="position: absolute; left: 30%; top: 25%; width: 40%; height: 50%; border-radius: 50%; background: #ffffff; filter: blur(26px); opacity: 0.35"></span>
+          <span style="position: absolute; inset: 0; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 10px, rgba(8,4,15,0.35) 10px 14px)"></span>
+        </span>
+        <span style="font-weight: 600">MilkDrop-style</span>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bigbars = Array.from({ length: 28 }, (_, i) => {
+      const h = Math.round(35 + 55 * Math.abs(Math.sin(i * 0.55 + 0.4)) * (1 - i / 60));
+      return { h, cap: Math.min(97, h + 4), d: ((i * 0.17) % 1.2).toFixed(2), s: (0.9 + ((i * 7) % 8) / 10).toFixed(2) };
+    });
+    const smallbars = Array.from({ length: 20 }, (_, i) => ({ h: 30 + ((i * 41) % 65), d: ((i * 0.19) % 1.2).toFixed(2) }));
+    let d = 'M0 75';
+    for (let x = 4; x <= 260; x += 4) {
+      const y = 75 + 38 * Math.sin(x / 14) * Math.cos(x / 47) + 10 * Math.sin(x / 3.3);
+      d += ' L' + x + ' ' + y.toFixed(1);
+    }
+    return { bigbars, smallbars, scope: d };
+  }
+}
+</script>
+</body>
+</html>
