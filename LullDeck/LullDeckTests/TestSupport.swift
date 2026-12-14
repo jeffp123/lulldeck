@@ -72,3 +72,51 @@ enum Fixtures {
         try WebAPIClient.makeDecoder().decode(type, from: Data(json.utf8))
     }
 }
+
+/// Answers each request by looking at its URL, for code that sends requests in parallel.
+final class RoutedTransport: HTTPTransport, @unchecked Sendable {
+    private let route: @Sendable (URLComponents) -> ScriptedTransport.Reply
+    private let log = OSAllocatedUnfairLock<[URL]>(initialState: [])
+
+    init(_ route: @escaping @Sendable (URLComponents) -> ScriptedTransport.Reply) {
+        self.route = route
+    }
+
+    var urls: [URL] { log.withLock { $0 } }
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let url = request.url!
+        log.withLock { $0.append(url) }
+        let reply = route(URLComponents(url: url, resolvingAgainstBaseURL: false)!)
+        let response = HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1",
+                                       headerFields: reply.headers)!
+        return (Data(reply.body.utf8), response)
+    }
+}
+
+extension URLComponents {
+    func value(_ name: String) -> String? {
+        queryItems?.first { $0.name == name }?.value
+    }
+}
+
+extension Fixtures {
+    static func client(_ transport: any HTTPTransport) -> WebAPIClient {
+        let authorizer = WebAPIAuthorizer(clientID: "client", transport: ScriptedTransport([]),
+                                          storage: MemoryTokenStorage(tokens), now: { now })
+        return WebAPIClient(authorizer: authorizer, transport: transport, sleep: { _ in })
+    }
+
+    static func albumJSON(_ index: Int, type: String = "album") -> String {
+        """
+        {"id": "al\(index)", "name": "Album \(index)", "uri": "spotify:album:al\(index)", "album_type": "\(type)",
+         "release_date": "\(1990 + index)-01-01", "artists": []}
+        """
+    }
+
+    static func trackJSON(_ index: Int) -> String {
+        """
+        {"id": "t\(index)", "name": "Track \(index)", "uri": "spotify:track:t\(index)", "duration_ms": 1000, "artists": []}
+        """
+    }
+}

@@ -7,7 +7,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if model.settings.setupFinished {
-                StatusView()
+                MainView()
             } else {
                 SetupView()
             }

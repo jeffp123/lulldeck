@@ -17,6 +17,8 @@ final class AppModel {
     let soloist: SoloistManager
     let engine: SoloistEngine
     let api: WebAPIClient
+    let navigator = Navigator()
+    let search: SearchModel
 
     private(set) var account: UserProfile?
     private(set) var tokens: WebAPITokens?
@@ -33,8 +35,33 @@ final class AppModel {
         authorizer = WebAPIAuthorizer(clientID: settings.trimmedClientID,
                                       storage: KeychainTokenStorage(keychain: keychain))
         api = WebAPIClient(authorizer: authorizer)
+        search = SearchModel(api: api)
         soloist = SoloistManager(settings: settings, keychain: keychain)
         engine = SoloistEngine(manager: soloist, settings: settings)
+        engine.contextStarter = { [api] contextURI, itemURI in
+            try await api.startPlayback(onDeviceNamed: SoloistManager.deviceName,
+                                        contextURI: contextURI, offsetURI: itemURI)
+        }
+    }
+
+    /// The last failed user action (play, queue, ...), shown briefly in the main window.
+    private(set) var actionError: String?
+
+    /// Runs a user action and reports a failure instead of throwing it at a view.
+    func perform(_ action: @escaping () async throws -> Void) {
+        Task {
+            do {
+                try await action()
+                actionError = nil
+            } catch is CancellationError {
+            } catch {
+                actionError = Self.message(for: error)
+            }
+        }
+    }
+
+    func dismissActionError() {
+        actionError = nil
     }
 
     var isSignedIn: Bool { tokens != nil }
@@ -43,10 +70,13 @@ final class AppModel {
     func launch() async {
         tokens = await authorizer.currentTokens
         if let path = settings.soloistPath {
-            try? await soloist.inspectBinary(at: URL(fileURLWithPath: path))
+            _ = try? await soloist.inspectBinary(at: URL(fileURLWithPath: path))
         }
         if isSignedIn { await loadAccount() }
         if settings.setupFinished { await engine.start() }
+        #if DEBUG
+        if DebugProbe.isEnabled { await DebugProbe.run(self) }
+        #endif
     }
 
     func shutdown() {
@@ -112,6 +142,7 @@ final class AppModel {
         } catch {
             Self.log.error("Disconnect: \(Self.message(for: error), privacy: .public)")
         }
+        await api.clearCache()
         let fileManager = FileManager.default
         try? fileManager.removeItem(at: AppPaths.soloistCache)
         if forgetPlayerSession {

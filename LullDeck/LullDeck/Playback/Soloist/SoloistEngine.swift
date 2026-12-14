@@ -21,6 +21,10 @@ final class SoloistEngine: PlaybackEngine {
 
     let manager: SoloistManager
 
+    /// Starts a context at a given track. Soloist's `play` has no offset, so the app supplies
+    /// this through the Web API (`PUT /me/player/play` on Soloist's device).
+    @ObservationIgnored var contextStarter: (@Sendable (_ contextURI: String, _ itemURI: String) async throws -> Void)?
+
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private var connection: SoloistConnection?
     @ObservationIgnored private var eventTask: Task<Void, Never>?
@@ -95,6 +99,21 @@ final class SoloistEngine: PlaybackEngine {
         try await ensureActive()
         autoplayGuard.userInitiatedChange()
         try await send(.play(uri: uri))
+    }
+
+    func play(contextURI: String, startingAt itemURI: String) async throws {
+        try await ensureActive()
+        autoplayGuard.userInitiatedChange()
+        if let contextStarter {
+            do {
+                try await contextStarter(contextURI, itemURI)
+                return
+            } catch {
+                Self.log.error("Couldn't start \(contextURI, privacy: .public) at a track: \(String(describing: error), privacy: .public)")
+            }
+        }
+        // Fallback: the track on its own (then playback stops when it ends).
+        try await send(.play(uri: itemURI))
     }
 
     func resume() async throws {

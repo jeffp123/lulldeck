@@ -99,7 +99,7 @@ Endpoints LullDeck uses (all still available to Personal-tier apps):
 | Profile | `GET /me` | `country`, `email`, `product` fields were removed |
 | Search | `GET /search?q=&type=track,album,artist,playlist&limit=&offset=` | **max `limit` is 10** (default 5): page with `offset`. Verified: `limit=11` returns HTTP 400 "Invalid limit" |
 | Album | `GET /albums/{id}`, `GET /albums/{id}/tracks` | album `label`, `popularity`, `available_markets` removed |
-| Artist | `GET /artists/{id}`, `GET /artists/{id}/albums` | no top tracks, no related artists; `album_group` removed, group by `album_type` |
+| Artist | `GET /artists/{id}`, `GET /artists/{id}/albums` | no top tracks, no related artists; `album_group` removed, group by `album_type`. **Verified Dec 14, 2026: artist albums accepts `limit` ≤ 10** (11+ returns 400 "Invalid limit"), although the migration guide doesn't mention it; `include_groups=album,single,compilation` still works |
 | Your playlists | `GET /me/playlists`, `POST /me/playlists` | `POST /users/{id}/playlists` was removed |
 | Playlist | `GET /playlists/{id}`, `PUT /playlists/{id}` (details) | only **your own** playlists include tracks; others return metadata only |
 | Playlist tracks | `GET/POST/PUT/DELETE /playlists/{id}/items` | replaces `/tracks`; response field renames: `tracks` to `items`, `tracks.track` to `items.item` |
@@ -112,6 +112,10 @@ Endpoints LullDeck uses (all still available to Personal-tier apps):
 | Queue, state | `GET /me/player/queue`, `GET /me/player` | |
 
 Removed or closed (do not use): recommendations, related artists, audio features and analysis, new releases, browse categories, featured and category playlists, artist top tracks, all "get several" batch endpoints, `GET /users/{id}/playlists`, `GET /users/{id}`.
+
+**Page sizes verified Dec 14, 2026** (Debug builds log these with `defaults write com.jeffpeck.LullDeck LullDeckProbe -bool YES`): `limit=50` works for album tracks, `/me/playlists`, `/me/tracks`, `/me/albums` and `/me/following`; artist albums and search cap at 10.
+
+**Starting a context at a track:** Soloist's `play` has no offset, so LullDeck calls `PUT /me/player/play?device_id=<Soloist's id>` with `context_uri` and `offset.uri`. Soloist is listed by `GET /me/player/devices` (name `LullDeck`, type `Speaker`, with an `id`) once it has been activated; the call falls back to playing the track alone if it fails.
 
 Playlist search results may contain `null` entries; decode lossily (verified: 3 of 10 entries were `null` in a "boards of canada" search). **Verified in Phase 0, contradicting the migration guide:** a public playlist owned by another user returned full tracks. `GET /playlists/{id}` embedded `items` (`total` 170, first page of 100) and `GET /playlists/{id}/items` returned entries with keys `added_at, added_by, is_local, item, primary_color, video_thumbnail`, where `item` is a full track with `is_playable`. The new field names (`items`, `item`) are confirmed; there was no legacy `track` key. Spotify-owned editorial playlists come back as **`null`** in search (6 of 10 for "today's top hits", none owned by `spotify`), so users can't find them. Write the playlist screen to use Web API tracks when present and fall back to the header-only view if Spotify tightens this. Request bodies for removing playlist items (`items` vs legacy `tracks` array) are **unverified**: check the reference page.
 

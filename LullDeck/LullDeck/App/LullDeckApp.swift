@@ -10,6 +10,7 @@ struct LullDeckApp: App {
                 .environment(delegate.model)
         }
         .windowResizability(.contentMinSize)
+        .commands { PlaybackCommands(model: delegate.model) }
 
         Settings {
             SettingsView()

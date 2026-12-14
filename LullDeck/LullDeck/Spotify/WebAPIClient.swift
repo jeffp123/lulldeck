@@ -13,6 +13,12 @@ nonisolated final class WebAPIClient: Sendable {
     private let transport: any HTTPTransport
     private let sleep: @Sendable (Duration) async throws -> Void
     private let maxInlineWait: TimeInterval = 30
+    private let cache = ResponseCache()
+
+    /// Forgets cached responses (Disconnect).
+    func clearCache() async {
+        await cache.removeAll()
+    }
 
     init(authorizer: WebAPIAuthorizer,
          transport: any HTTPTransport = URLSessionTransport(),
@@ -30,9 +36,19 @@ nonisolated final class WebAPIClient: Sendable {
 
     // MARK: Requests
 
+    /// `cached`: reuse a response from the last ten minutes (catalog data that rarely changes:
+    /// albums, artists, discographies). Library and playlist reads are never cached.
     func get<Response: Decodable & Sendable>(_ path: String, query: [String: String] = [:],
+                                             cached: Bool = false,
                                              as type: Response.Type = Response.self) async throws -> Response {
-        let data = try await send("GET", path, query: query)
+        let key = ResponseCache.key(path, query)
+        let data: Data
+        if cached, let hit = await cache.data(for: key) {
+            data = hit
+        } else {
+            data = try await send("GET", path, query: query)
+            if cached { await cache.store(data, for: key) }
+        }
         do {
             return try Self.makeDecoder().decode(Response.self, from: data)
         } catch {

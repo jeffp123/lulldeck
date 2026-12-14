@@ -19,3 +19,30 @@ nonisolated struct AlbumSummary: Decodable, Sendable, Hashable, Identifiable {
         releaseDate.map { String($0.prefix(4)) }
     }
 }
+
+/// `GET /albums/{id}`: the summary fields plus the first page of tracks.
+nonisolated struct Album: Decodable, Sendable, Hashable, Identifiable {
+    let id: String
+    let name: String
+    let uri: String
+    let albumType: String?
+    let releaseDate: String?
+    let totalTracks: Int?
+    let images: [CoverImage]?
+    let artists: [ArtistSummary]
+    let externalUrls: ExternalURLs?
+    let copyrights: [Copyright]?
+    let tracks: Page<Track>
+
+    struct Copyright: Decodable, Sendable, Hashable {
+        let text: String
+        let type: String?
+    }
+
+    var releaseYear: String? {
+        releaseDate.map { String($0.prefix(4)) }
+    }
+
+    static func == (lhs: Album, rhs: Album) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}

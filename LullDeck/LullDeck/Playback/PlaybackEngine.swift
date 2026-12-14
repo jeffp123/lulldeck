@@ -30,6 +30,8 @@ protocol PlaybackEngine: AnyObject, Observable {
 
     /// Plays a track, album or playlist URI from the start. Makes this the active device if needed.
     func play(uri: String) async throws
+    /// Plays an album or playlist starting at one of its tracks.
+    func play(contextURI: String, startingAt itemURI: String) async throws
     func resume() async throws
     func pause() async throws
     func skipNext() async throws
