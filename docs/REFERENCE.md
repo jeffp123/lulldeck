@@ -18,8 +18,9 @@ Official docs: https://developer.spotify.com/documentation/soloist (features, We
   `--ws ADDR:PORT` enables the local WebSocket API. Port `0` lets the OS pick; Soloist then writes `ws.addr` and `ws.port` to its **data directory**. The socket has **no authentication**: bind to 127.0.0.1 only. If the port can't bind, Soloist starts anyway without the socket and logs a warning, so treat a missing `ws.port` as an error. `soloist ctl status|now|queue|play|pause` and `soloist ctl -w 127.0.0.1:PORT now --json` are handy for debugging.
 - **Daemon flags** (verified Dec 13, 2026 with `soloist --help` from **2.0.0.25**, build date 2026-12-14; the web Command line reference lagged behind this build): `-n/--device-name` (required), `-k/--api-key` (optional: *overrides* the stored key for one run), `-D/--data-dir`, `-C/--cache-dir`, `-z/--cache-size MB` (0 = unlimited, else ≥ 100), `-d/--audio-device <CoreAudio device UID>`, `-i/--initial-volume 0-100` (default 40), `-s/--single-track URI` (Premium), `-p/--pair`, `-w/--ws`, `-v/--verbose`, `-V/--version`, `-h/--help`. Subcommands: `setup-api-key [--data-dir]` (reads the key from stdin, saves it, exits; 1.4+) and `ctl`. There are **no** flags for bitrate or Autoplay.
 - **`soloist ctl`** (2.0): `status` (no login needed), `now [--json]`, `queue [n]`, `trace` (streams every WS event; great for debugging), `play [uri]`, `pause`, `next`, `prev`, `seek <ms>`, `volume <0-100>`, `shuffle <on|off>`, `repeat <off|context|track>`, `add-to-queue <uri>`, `activate`, `deactivate`; options `-D/--data-dir`, `-w/--ws addr:port`.
+- Soloist logs `client expires in N days` at startup (89 on a one-day-old build), a second source for the expiry countdown.
 - **Version and expiry**: `soloist --version` prints e.g. `soloist 2.0.0.25 build 1797206471 (20261214) (g9ed23c064a) (macos/aarch64)`. The `(YYYYMMDD)` field is the build date; use it for the 90-day expiry countdown in Settings.
-- **Directories on macOS**: data `~/Library/Application Support/soloist`, cache `~/Library/Caches/soloist` by default. LullDeck passes `--data-dir ~/Library/Application Support/LullDeck/Soloist` so its pairing is its own. While running, the data dir may hold `soloist.pid`, `ws.addr`, `ws.port` (file formats undocumented; the spike logs them raw).
+- **Directories on macOS**: data `~/Library/Application Support/soloist`, cache `~/Library/Caches/soloist` by default. LullDeck passes `--data-dir ~/Library/Application Support/LullDeck/Soloist` so its pairing is its own. While running, the data dir may hold `soloist.pid`, `ws.addr`, `ws.port`. Verified formats: `ws.port` is just the port number (e.g. `65217`), `ws.addr` is just the host (`127.0.0.1`). `ws.port` appears within about 50 ms of launch. The stored API key is `credentials/api_key`; the paired session also lives in the data dir.
 - **Output device**: plays to the system default output unless `--audio-device <CoreAudio device UID>` is given (2.0; the CHANGELOG notes it only *follows* default-output changes during playback on Windows, so whether macOS follows a change of default output mid-playback is **unverified**). The process tap's aggregate device should use the same device Soloist plays to.
 - **Exit codes**: `10` = build expired (install a newer build), `1` = invalid build timestamp (among other failures).
 - **API key storage**: `setup-api-key` writes `credentials/api_key` in the data dir. The file is not plaintext (the key string does not appear in it) but has mode 0644. Passing `--api-key` instead exposes the key in `ps` to every process of the same user, so LullDeck never uses `--api-key`: it keeps the key in the Keychain (source of truth, for the setup screen) and pipes it into `setup-api-key` when the user enters or changes it.
@@ -50,7 +51,7 @@ Replies: `{"type":"command_result","command":"pause"}` means dispatched, not don
 
 Events:
 
-- `auth_state`: `logged_in`, `is_active`, `device_name` (sent on connect).
+- `auth_state`: `logged_in`, `is_active`, `device_name` (sent on connect). **Verified gotcha:** the WebSocket opens before Soloist has restored its stored session, so the `auth_state` sent on connect says `logged_in: false`; a second one with `logged_in: true` follows about 200 ms later. Treat "not logged in" as final only after waiting several seconds.
 - `playback_state`: `status` (`idle` / `playing` / `paused` / `buffering`), `item`, `context`, `position` {`position_ms`, `timestamp_ms`, `speed`}, `volume`, `is_active`, `options` {`shuffle`, `repeat` (`off`/`context`/`track`), `playback_speed`, `modes`}, `available_actions`.
 - `track_changed` {`item`}, `playback_changed` {`status`}, `volume_changed` {`volume`}, `device_changed` {`is_active`, `device_name`}, `context_changed` {`context`}, `options_changed` {`options`}.
 - `position_sync` {`position`}: interpolate locally; `speed` 0 means not advancing.
@@ -89,7 +90,7 @@ Endpoints LullDeck uses (all still available to Personal-tier apps):
 | Need | Endpoint | Notes |
 | --- | --- | --- |
 | Profile | `GET /me` | `country`, `email`, `product` fields were removed |
-| Search | `GET /search?q=&type=track,album,artist,playlist&limit=&offset=` | **max `limit` is 10** (default 5): page with `offset` |
+| Search | `GET /search?q=&type=track,album,artist,playlist&limit=&offset=` | **max `limit` is 10** (default 5): page with `offset`. Verified: `limit=11` returns HTTP 400 "Invalid limit" |
 | Album | `GET /albums/{id}`, `GET /albums/{id}/tracks` | album `label`, `popularity`, `available_markets` removed |
 | Artist | `GET /artists/{id}`, `GET /artists/{id}/albums` | no top tracks, no related artists; `album_group` removed, group by `album_type` |
 | Your playlists | `GET /me/playlists`, `POST /me/playlists` | `POST /users/{id}/playlists` was removed |
@@ -105,7 +106,7 @@ Endpoints LullDeck uses (all still available to Personal-tier apps):
 
 Removed or closed (do not use): recommendations, related artists, audio features and analysis, new releases, browse categories, featured and category playlists, artist top tracks, all "get several" batch endpoints, `GET /users/{id}/playlists`, `GET /users/{id}`.
 
-Playlist search results may contain `null` entries; decode lossily. Request bodies for removing playlist items (`items` vs legacy `tracks` array) are **unverified**: check the reference page.
+Playlist search results may contain `null` entries; decode lossily (verified: 3 of 10 entries were `null` in a "boards of canada" search). **Open:** in Phase 0 a non-owned public playlist returned HTTP 200 *with* an `items` field from both `GET /playlists/{id}` and `/items`, which contradicts the migration guide; the spike's `auth` probe now prints what those entries contain. Request bodies for removing playlist items (`items` vs legacy `tracks` array) are **unverified**: check the reference page.
 
 Liked Songs can be played as a context: `spotify:user:<user_id>:collection` with an `offset` URI.
 

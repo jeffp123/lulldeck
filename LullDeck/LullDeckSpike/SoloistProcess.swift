@@ -70,10 +70,13 @@ final class SoloistProcess: @unchecked Sendable {
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = pipe
+        // Soloist's info logs are very chatty; show only warnings and errors unless SOLOIST_VERBOSE is set.
+        let verbose = ProcessInfo.processInfo.environment["SOLOIST_VERBOSE"] != nil
         pipe.fileHandleForReading.readabilityHandler = { handle in
             let data = handle.availableData
             guard !data.isEmpty else { return }
-            for line in String(decoding: data, as: UTF8.self).split(separator: "\n") {
+            for line in String(decoding: data, as: UTF8.self).split(separator: "\n")
+            where verbose || line.contains(" W [") || line.contains(" E [") || line.contains("expires in") {
                 print("  [soloist] " + line)
             }
         }

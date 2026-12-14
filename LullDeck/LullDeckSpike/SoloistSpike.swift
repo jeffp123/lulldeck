@@ -10,15 +10,18 @@ struct SoloistSpike {
     static func connect(to url: URL) async throws -> (SoloistSpike, loggedIn: Bool) {
         let socket = SoloistSocket(url: url)
         socket.connect()
-        let mark = 0
-        var auth = await socket.waitFor("auth_state", after: mark, timeout: .seconds(5))
+        // Soloist opens the socket before it has restored the stored session, so the auth_state sent
+        // on connect usually says logged_in=false; about 200 ms later a second one says true.
+        // Only treat it as "not paired" if logged_in never turns true.
+        let isLoggedIn: (SoloistSocket.Event) -> Bool = { ($0.json["logged_in"] as? Bool) == true }
+        var auth = await socket.waitFor("auth_state", after: 0, timeout: .seconds(15), where: isLoggedIn)
         if auth == nil {
-            log("soloist", "no auth_state on connect; asking with get_auth_state")
+            log("soloist", "still not logged in after 15 s; asking with get_auth_state")
+            let mark = socket.mark
             try await socket.send("get_auth_state")
-            auth = await socket.waitFor("auth_state", after: mark, timeout: .seconds(5))
+            auth = await socket.waitFor("auth_state", after: mark, timeout: .seconds(3), where: isLoggedIn)
         }
-        let loggedIn = (auth?.json["logged_in"] as? Bool) ?? false
-        return (SoloistSpike(socket: socket), loggedIn)
+        return (SoloistSpike(socket: socket), auth != nil)
     }
 
     /// `activate`, then report whether Soloist became the active Connect device.

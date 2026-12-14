@@ -130,25 +130,48 @@ final class WebAPISpike {
             log("api", "foreign playlist: \(foreign["name"] ?? "?") by \(owner(foreign) ?? "?") -> \(foreign["uri"] ?? "?")")
             try await probePlaylistItems(foreign)
         }
-        let editorial = try await get("/search", ["q": "this is", "type": "playlist", "limit": "10"])
-        let editorialItems = ((editorial.json["playlists"] as? [String: Any])?["items"] as? [Any] ?? [])
-            .compactMap { $0 as? [String: Any] }
-        let spotifyOwned = editorialItems.first { owner($0) == "spotify" }
-        findings.editorialPlaylistURI = spotifyOwned?["uri"] as? String
-        log("api", "Spotify-owned playlists in a \"this is\" search: \(editorialItems.filter { owner($0) == "spotify" }.count) of "
-            + "\(editorialItems.count)" + (spotifyOwned.map { "; using \($0["name"] ?? "?") \($0["uri"] ?? "?")" } ?? ""))
+        // Do Spotify-owned editorial playlists show up in search at all, or only as nulls?
+        for query in ["this is boards of canada", "today's top hits"] {
+            let editorial = try await get("/search", ["q": query, "type": "playlist", "limit": "10"])
+            let page = editorial.json["playlists"] as? [String: Any]
+            let raw = page?["items"] as? [Any] ?? []
+            let entries = raw.compactMap { $0 as? [String: Any] }
+            let owners = entries.map { owner($0) ?? "?" }
+            log("api", "search \"\(query)\": \(raw.count) entries, \(raw.count - entries.count) null, "
+                + "total \(page?["total"] ?? "?"), owners: \(owners.joined(separator: ","))")
+            if findings.editorialPlaylistURI == nil, let spotifyOwned = entries.first(where: { owner($0) == "spotify" }) {
+                findings.editorialPlaylistURI = spotifyOwned["uri"] as? String
+                log("api", "Spotify-owned: \(spotifyOwned["name"] ?? "?") \(spotifyOwned["uri"] ?? "?")")
+                try await probePlaylistItems(spotifyOwned)
+            }
+        }
         return findings
     }
 
-    /// Confirms the documented behavior: other people's playlists return metadata but no items.
+    /// Checks the documented behavior that other people's playlists return metadata but no tracks,
+    /// by looking at what the item entries actually contain.
     private func probePlaylistItems(_ playlist: [String: Any]) async throws {
         guard let id = playlist["id"] as? String else { return }
         let detail = try await get("/playlists/\(id)", allowFailure: true)
-        let keys = detail.json.keys.sorted().joined(separator: ",")
-        log("api", "GET /playlists/{foreign} -> HTTP \(detail.status), keys: \(keys)")
-        let items = try await get("/playlists/\(id)/items", ["limit": "5"], allowFailure: true)
-        log("api", "GET /playlists/{foreign}/items -> HTTP \(items.status) \(items.errorMessage ?? "")"
-            + ", items \((items.json["items"] as? [Any])?.count ?? 0)")
+        let embedded = detail.json["items"] as? [String: Any]
+        log("api", "GET /playlists/{id} -> HTTP \(detail.status) \(detail.errorMessage ?? ""), collaborative "
+            + "\(detail.json["collaborative"] ?? "?"), public \(detail.json["public"] ?? "?"), "
+            + "items.total \(embedded?["total"] ?? "none"), embedded entries \((embedded?["items"] as? [Any])?.count ?? 0)")
+        let response = try await get("/playlists/\(id)/items", ["limit": "5"], allowFailure: true)
+        let entries = response.json["items"] as? [Any] ?? []
+        log("api", "GET /playlists/{id}/items -> HTTP \(response.status) \(response.errorMessage ?? ""), "
+            + "\(entries.count) entries, total \(response.json["total"] ?? "?")")
+        for (index, entry) in entries.enumerated() {
+            guard let entry = entry as? [String: Any] else {
+                log("api", "  [\(index)] null entry")
+                continue
+            }
+            // New field name is `item`; fall back to the legacy `track` to see which one is used.
+            let field = entry["item"] != nil ? "item" : (entry["track"] != nil ? "track" : "none")
+            let item = entry[field] as? [String: Any]
+            log("api", "  [\(index)] keys \(entry.keys.sorted().joined(separator: ",")); \(field): "
+                + (item.map { "\($0["name"] ?? "?") <\($0["uri"] ?? "?")> is_playable \($0["is_playable"] ?? "?")" } ?? "null"))
+        }
     }
 
     /// Lists Connect devices; used to see whether Soloist shows up and whether Transfer Playback works.
