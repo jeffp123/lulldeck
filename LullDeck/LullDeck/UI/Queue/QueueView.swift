@@ -119,5 +119,6 @@ private struct QueueRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAction(named: "Play from Here") { play?() }
     }
 }

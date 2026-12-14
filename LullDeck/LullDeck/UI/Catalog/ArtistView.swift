@@ -20,6 +20,10 @@ struct ArtistView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
                         header(artist)
+                        if albums.isEmpty {
+                            Text("Spotify lists no albums or singles for this artist.")
+                                .foregroundStyle(.secondary)
+                        }
                         ForEach(Self.groups, id: \.type) { group in
                             let items = albums.filter { ($0.albumType ?? "album") == group.type }
                             if !items.isEmpty {

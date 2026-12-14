@@ -79,8 +79,10 @@ struct PlaylistView: View {
                 .padding(.vertical, 12)
         } else if loadingMore {
             ProgressView().controlSize(.small).frame(maxWidth: .infinity)
-        } else if entries.isEmpty, let playlist, model.library.canEdit(playlist) {
-            Text("This playlist is empty. Drag tracks onto it in the sidebar, or use “Add to Playlist”.")
+        } else if entries.isEmpty, let playlist {
+            Text(model.library.canEdit(playlist)
+                 ? "This playlist is empty. Drag tracks onto it in the sidebar, or use “Add to Playlist”."
+                 : "This playlist is empty.")
                 .foregroundStyle(.secondary)
                 .padding(.vertical, 12)
         }
