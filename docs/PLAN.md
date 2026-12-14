@@ -176,8 +176,8 @@ Seven phases, each ending in something you can run. Phase 0 is a throwaway spike
 **Open questions for Claude Code's planning pass**
 
 - [ ] Does `play {uri}` work for Spotify-owned editorial playlists you can find in search?
-- [ ] Can Soloist pick an output device, or does it always use the system default?
-- [ ] Exact Soloist CLI flags for data directory, cache and bitrate on macOS.
+- [x] Can Soloist pick an output device, or does it always use the system default? *System default, or any Core Audio device via `--audio-device <UID>` (Soloist 2.0; REFERENCE.md §1).*
+- [x] Exact Soloist CLI flags for data directory, cache and bitrate on macOS. *`--data-dir`, `--cache-dir`, `--cache-size`; there is no bitrate flag (REFERENCE.md §1).*
 
 ## Building
 

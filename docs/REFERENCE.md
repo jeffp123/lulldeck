@@ -8,14 +8,22 @@ Official docs: https://developer.spotify.com/documentation/soloist (features, We
 
 - Official headless Spotify Connect player. macOS support: Apple Silicon, macOS 13+. Premium needed on the account that creates the API key.
 - Each user generates a **Soloist API key** in the Spotify for Developers dashboard and downloads the build themselves. **Do not redistribute binaries.** Builds **expire after 90 days**; LullDeck should show the build's age and link to the official download page as it nears expiry.
-- Launch (from the basic integration how-to):
+- Launch. Store the key once, then start without `--api-key` (verified with Soloist 2.0.0.25):
 
   ```
-  soloist --device-name "LullDeck" --api-key "$SOLOIST_API_KEY" --ws 127.0.0.1:0
+  printf '%s\n' "$KEY" | soloist setup-api-key --data-dir "$DATA"   # key over stdin, never in argv
+  soloist --device-name "LullDeck" --data-dir "$DATA" --ws 127.0.0.1:0
   ```
 
-  `--ws ADDR:PORT` enables the local WebSocket API. Port `0` lets the OS pick; Soloist then writes `ws.addr` and `ws.port` to its **data directory** (location on macOS **unverified**; alternatively pick a free port yourself and pass it). The socket has **no authentication**: bind to 127.0.0.1 only. `soloist ctl status|now|queue|play|pause` and `soloist ctl -w 127.0.0.1:PORT now --json` are handy for debugging.
-- One-time pairing: other clients say the device may need to be picked once from another Spotify app before it's usable (**unverified**; try the `activate` command and Web API "Transfer Playback" first).
+  `--ws ADDR:PORT` enables the local WebSocket API. Port `0` lets the OS pick; Soloist then writes `ws.addr` and `ws.port` to its **data directory**. The socket has **no authentication**: bind to 127.0.0.1 only. If the port can't bind, Soloist starts anyway without the socket and logs a warning, so treat a missing `ws.port` as an error. `soloist ctl status|now|queue|play|pause` and `soloist ctl -w 127.0.0.1:PORT now --json` are handy for debugging.
+- **Daemon flags** (verified Dec 13, 2026 with `soloist --help` from **2.0.0.25**, build date 2026-12-14; the web Command line reference lagged behind this build): `-n/--device-name` (required), `-k/--api-key` (optional: *overrides* the stored key for one run), `-D/--data-dir`, `-C/--cache-dir`, `-z/--cache-size MB` (0 = unlimited, else ≥ 100), `-d/--audio-device <CoreAudio device UID>`, `-i/--initial-volume 0-100` (default 40), `-s/--single-track URI` (Premium), `-p/--pair`, `-w/--ws`, `-v/--verbose`, `-V/--version`, `-h/--help`. Subcommands: `setup-api-key [--data-dir]` (reads the key from stdin, saves it, exits; 1.4+) and `ctl`. There are **no** flags for bitrate or Autoplay.
+- **`soloist ctl`** (2.0): `status` (no login needed), `now [--json]`, `queue [n]`, `trace` (streams every WS event; great for debugging), `play [uri]`, `pause`, `next`, `prev`, `seek <ms>`, `volume <0-100>`, `shuffle <on|off>`, `repeat <off|context|track>`, `add-to-queue <uri>`, `activate`, `deactivate`; options `-D/--data-dir`, `-w/--ws addr:port`.
+- **Version and expiry**: `soloist --version` prints e.g. `soloist 2.0.0.25 build 1797206471 (20261214) (g9ed23c064a) (macos/aarch64)`. The `(YYYYMMDD)` field is the build date; use it for the 90-day expiry countdown in Settings.
+- **Directories on macOS**: data `~/Library/Application Support/soloist`, cache `~/Library/Caches/soloist` by default. LullDeck passes `--data-dir ~/Library/Application Support/LullDeck/Soloist` so its pairing is its own. While running, the data dir may hold `soloist.pid`, `ws.addr`, `ws.port` (file formats undocumented; the spike logs them raw).
+- **Output device**: plays to the system default output unless `--audio-device <CoreAudio device UID>` is given (2.0; the CHANGELOG notes it only *follows* default-output changes during playback on Windows, so whether macOS follows a change of default output mid-playback is **unverified**). The process tap's aggregate device should use the same device Soloist plays to.
+- **Exit codes**: `10` = build expired (install a newer build), `1` = invalid build timestamp (among other failures).
+- **API key storage**: `setup-api-key` writes `credentials/api_key` in the data dir. The file is not plaintext (the key string does not appear in it) but has mode 0644. Passing `--api-key` instead exposes the key in `ps` to every process of the same user, so LullDeck never uses `--api-key`: it keeps the key in the Keychain (source of truth, for the setup screen) and pipes it into `setup-api-key` when the user enters or changes it.
+- **Pairing** (verified against the Authentication concept page): Soloist never opens a browser. Run it once with `--pair` and the same data dir, then pick the device in a Spotify app (phone or desktop) **on the same local network**; Soloist stores the session in the data dir and exits. Later launches restore it. Whether `activate` alone then makes it the active device, or Web API Transfer Playback is needed, is **unverified** (Phase 0 spike `all` tests both).
 - Soloist runs Spotify's own engine, including **Autoplay** after a context ends. LullDeck must stop that (see Autoplay guard).
 
 ### WebSocket protocol
@@ -65,14 +73,14 @@ Cover sizes: `small`, `default`, `large`, `xlarge`. Parse defensively; treat mis
 
 ### Autoplay guard
 
-Setting "Stop when an album or playlist ends" (on by default): keep the latest `upcoming` list; when `track_changed` delivers an item whose matching queue entry has `source == "autoplay"`, send `pause`. Also check whether Soloist offers a flag or account setting to disable Autoplay (**unverified**) and prefer that if it exists.
+Setting "Stop when an album or playlist ends" (on by default): keep the latest `upcoming` list; when `track_changed` delivers an item whose matching queue entry has `source == "autoplay"`, send `pause`. Soloist has **no** CLI flag to disable Autoplay (verified: not in the Command line reference), and the WebSocket reference only lists `autoplay` as a queue source value. Whether the account-level Autoplay setting in Spotify's apps carries over to Soloist is **unverified**; the guard is required either way.
 
 ## 2. Spotify Web API (catalog, library, playlists)
 
 Docs: https://developer.spotify.com/documentation/web-api. Migration guide for the February 2026 changes: https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide
 
 - **Personal tier** (formerly Development Mode): the app owner needs Premium; at most 5 users per app; quota is counted per developer account.
-- **Auth:** Authorization Code with PKCE, no client secret. Redirect URI: loopback, `http://127.0.0.1:<port>/callback` (Spotify no longer accepts `localhost`). LullDeck uses port 43821 and a tiny local HTTP listener (Network.framework `NWListener`). Token endpoint `POST https://accounts.spotify.com/api/token` (form-encoded); refresh with `grant_type=refresh_token` and `client_id`.
+- **Auth** (authorize and token parameters verified against the PKCE tutorial, Dec 13, 2026: `client_id`, `response_type=code`, `redirect_uri`, `state`, `scope`, `code_challenge_method=S256`, `code_challenge` = base64url SHA-256 of the 43 to 128 character verifier, no padding; token body `grant_type`, `code`, `redirect_uri`, `client_id`, `code_verifier`): Authorization Code with PKCE, no client secret. Redirect URI: loopback, `http://127.0.0.1:<port>/callback` (Spotify no longer accepts `localhost`). LullDeck uses port 43821 and a tiny local HTTP listener (Network.framework `NWListener`). Token endpoint `POST https://accounts.spotify.com/api/token` (form-encoded); refresh with `grant_type=refresh_token` and `client_id`.
 - **Scopes:** `user-read-private user-library-read user-library-modify playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public user-follow-read user-read-playback-state user-modify-playback-state user-read-currently-playing`.
 - Handle HTTP 429 with `Retry-After`; on 401 refresh once and retry.
 
@@ -111,6 +119,10 @@ macOS 14.2+ API. Reference implementation to study: AudioCap by insidegui (https
 4. Read the tap format (`kAudioTapPropertyFormat`), add an IO proc with `AudioDeviceCreateIOProcIDWithBlock`, `AudioDeviceStart`. The block copies float samples into a lock-free ring buffer.
 5. Tear down in reverse order. Needs `NSAudioCaptureUsageDescription`.
 
+**Verified Dec 13, 2026 (macOS 27.2, Phase 0 spike `tap-tone`):** these steps work as written against a child process (`afplay`). The PID resolved to a process object within about 0.5 s of playback starting. Tap format: 48 kHz, 2 ch, 32-bit float, **interleaved** (one buffer). A test tone with 0.5 / 0.25 amplitude read -9.0 / -15.1 dBFS RMS, exactly the expected values, so the tap delivers the process's own signal in true stereo before system volume. About 48,000 frames/s arrived with no gaps. After the process stops, the aggregate device keeps delivering silent frames.
+
+TCC charges audio capture to the *responsible* process. A CLI run from Terminal or Xcode inherits that parent's permission and doesn't prompt, so the real LullDeck.app permission prompt still has to be checked in Phase 4. Denied permission shows up as frames that are all zero, not as an error: detect that and show a hint.
+
 Settings option: "Visualize all system audio" uses `CATapDescription(stereoGlobalTapButExcludeProcesses:)` instead, for when Soloist was started outside LullDeck.
 
 ## 4. Shadertoy compatibility contract
@@ -147,7 +159,7 @@ Goal: an audio-reactive shader copied from shadertoy.com runs unchanged.
 - Core calls (names **unverified** against the installed header): `projectm_create()` (needs a current OpenGL context), `projectm_set_window_size`, `projectm_load_preset_file(handle, path, smooth)`, `projectm_pcm_add_float(handle, samples, frames, PROJECTM_STEREO)`, `projectm_opengl_render_frame`, `projectm_set_texture_search_paths`, `projectm_destroy`.
 - Feed it the same stereo PCM from the ring buffer, only frames not yet sent.
 - Presets: `.milk` files in `Resources/Visualizers/MilkDrop` (bundled, MIT, by M0Rf30) and `~/Library/Application Support/LullDeck/Visualizers/MilkDrop` (user). Big packs like "Cream of the Crop" (about 10,000 presets) are user downloads, never bundled. `.milk2` (MilkDrop 3) isn't supported by projectM.
-- MilkDrop should be optional at build time so the app builds without projectM installed.
+- **Decided (Dec 13, 2026): load libprojectM at runtime with `dlopen`/`dlsym`**, never link it. The app builds and runs with no projectM installed; if the library isn't found, MilkDrop presets are simply hidden. Declare the handful of C function pointer types we need in Swift instead of importing the header. Search, in order: inside the app bundle's `Frameworks/`, then `/opt/homebrew/lib`, then `/usr/local/lib` (`libprojectM-4.dylib`). With Hardened Runtime on, loading a Homebrew dylib needs `com.apple.security.cs.disable-library-validation` (or embed and re-sign it); tell the human which.
 
 ## 6. Skins
 
