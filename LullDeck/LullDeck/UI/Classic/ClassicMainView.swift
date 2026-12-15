@@ -35,11 +35,7 @@ struct ClassicMainView: View {
         .sheet(item: Bindable(model).newPlaylistRequest) { request in
             PlaylistDetailsSheet(mode: .create(uris: request.uris))
         }
-        .onKeyPress(.space) {
-            guard model.engine.status == .ready else { return .ignored }
-            togglePlayPause(model)
-            return .handled
-        }
+        .spaceTogglesPlayback(model)
     }
 }
 

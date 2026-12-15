@@ -26,12 +26,7 @@ struct MainView: View {
         .sheet(item: Bindable(model).newPlaylistRequest) { request in
             PlaylistDetailsSheet(mode: .create(uris: request.uris))
         }
-        .onKeyPress(.space) {
-            // Text fields handle Space themselves; this only sees it when focus is elsewhere.
-            guard model.engine.status == .ready else { return .ignored }
-            togglePlayPause(model)
-            return .handled
-        }
+        .spaceTogglesPlayback(model)
     }
 
     @ViewBuilder
