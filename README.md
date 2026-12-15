@@ -2,7 +2,17 @@
 
 A quiet, native macOS player for your Spotify library. Search, albums, artists, your playlists, a queue, a mini player, and retro visualizers that move with the music. No home feed, no recommendations, no autoplay. Just the music you chose.
 
-![Modern skin](docs/mockups/01-modern-search.png)
+| Modern | Classic |
+| --- | --- |
+| ![Modern skin: search, sidebar and the Now Playing bar](docs/screenshots/modern.png) | ![Classic skin: player, playlist and visualizer panels](docs/screenshots/classic.png) |
+
+Now Playing with the built-in visualizers:
+
+| Lava Lull | Phosphor Bars |
+| --- | --- |
+| ![Now Playing with the Lava Lull visualizer](docs/screenshots/now-playing-lava-lull.png) | ![Now Playing with the Phosphor Bars visualizer](docs/screenshots/now-playing-phosphor-bars.png) |
+| **Scope** | **Twin VU** |
+| ![Now Playing with the Scope visualizer](docs/screenshots/now-playing-scope.png) | ![Now Playing with the Twin VU visualizer](docs/screenshots/now-playing-twin-vu.png) |
 
 > **Status:** early development. The plan and designs are in `docs/`; the app is being built.
 
