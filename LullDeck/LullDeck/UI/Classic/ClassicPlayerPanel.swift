@@ -212,7 +212,7 @@ struct ClassicElapsed: View {
     }
 
     /// "01:12"; minutes stop at 99 because the display has two digits.
-    static func format(ms: Int) -> String {
+    nonisolated static func format(ms: Int) -> String {
         let seconds = max(0, ms / 1000)
         return String(format: "%02d:%02d", min(99, seconds / 60), seconds % 60)
     }

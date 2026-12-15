@@ -11,6 +11,25 @@ final class ClassicListModel {
         case playlist(id: String, name: String)
         case search(String)
 
+        /// Playlists match by ID, so a renamed playlist is still the same source.
+        static func == (lhs: Source, rhs: Source) -> Bool {
+            switch (lhs, rhs) {
+            case (.queue, .queue), (.likedSongs, .likedSongs): true
+            case (.playlist(let a, _), .playlist(let b, _)): a == b
+            case (.search(let a), .search(let b)): a == b
+            default: false
+            }
+        }
+
+        func hash(into hasher: inout Hasher) {
+            switch self {
+            case .queue: hasher.combine(0)
+            case .likedSongs: hasher.combine(1)
+            case .playlist(let id, _): hasher.combine(2); hasher.combine(id)
+            case .search(let query): hasher.combine(3); hasher.combine(query)
+            }
+        }
+
         var title: String {
             switch self {
             case .queue: "Queue"
@@ -37,7 +56,7 @@ final class ClassicListModel {
     private(set) var error: String?
     var selection: Row.ID?
 
-    /// Caps paging so a huge library stays responsive (50 per page).
+    /// Caps paging so a huge library stays responsive (50 liked songs or 100 playlist entries a page).
     static let maxPages = 20
 
     private enum Keys {
@@ -60,11 +79,19 @@ final class ClassicListModel {
         }
     }
 
-    func show(_ source: Source, model: AppModel) async {
+    /// Switches the list. The old rows go at once, so nothing from the previous source is ever
+    /// shown (or played) under the new one's name.
+    func show(_ source: Source, model: AppModel) {
+        select(source)
+        reload(model: model)
+    }
+
+    /// Switches the source without loading it. `remembering` is off in tests.
+    func select(_ source: Source, remembering: Bool = true) {
         self.source = source
         selection = nil
-        remember(source)
-        await reload(model: model)
+        loaded = []
+        if remembering { remember(source) }
     }
 
     /// The rows to draw: live from the player for the queue, otherwise what was loaded.
@@ -77,25 +104,89 @@ final class ClassicListModel {
                        artists: $0.item.artistNames, durationMs: $0.item.durationMs) }
     }
 
-    func reload(model: AppModel) async {
+    /// Loads the current source again (sign-in, a library change, the queue moving on).
+    func reload(model: AppModel) {
+        load(pagesFrom: Self.pageLoader(api: model.api))
+        if source == .queue {
+            Task { try? await model.engine.refreshQueue() }
+        }
+    }
+
+    // MARK: Loading
+
+    /// One page of a source: its tracks and where the next page starts, if there is one.
+    struct PageResult {
+        let tracks: [Track]
+        let next: Int?
+    }
+
+    typealias PageLoader = (Source, Int) async throws -> PageResult
+
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var generation = 0
+
+    /// Loads the current source page by page and shows each page as it arrives. A newer load
+    /// cancels this one, and anything an older load returns late is dropped.
+    func load(pagesFrom loadPage: @escaping PageLoader) {
+        loadTask?.cancel()
+        generation += 1
+        let generation = generation
         let source = source
         error = nil
-        if source == .queue {
+        guard source != .queue else {
             loaded = []
-            try? await model.engine.refreshQueue()
+            isLoading = false
             return
         }
         isLoading = true
-        defer { isLoading = false }
-        do {
-            let tracks = try await Self.fetch(source, api: model.api)
-            guard source == self.source else { return }
-            loaded = Self.rows(from: tracks)
-        } catch {
-            guard source == self.source else { return }
-            loaded = []
-            self.error = error.localizedDescription
+        loadTask = Task {
+            var offset = 0
+            var firstPage = true
+            do {
+                for _ in 0..<Self.maxPages {
+                    let page = try await loadPage(source, offset)
+                    guard generation == self.generation else { return }
+                    // The first page replaces whatever was there (a refresh keeps rows until then).
+                    let rows = Self.rows(from: page.tracks, startingAt: firstPage ? 0 : loaded.count)
+                    loaded = firstPage ? rows : loaded + rows
+                    firstPage = false
+                    guard let next = page.next, next > offset else { break }
+                    offset = next
+                }
+            } catch {
+                guard generation == self.generation else { return }
+                if firstPage { loaded = [] }
+                self.error = Self.message(for: error, source: source)
+            }
+            if generation == self.generation { isLoading = false }
         }
+    }
+
+    /// Reads pages from the Web API: 50 liked songs or 100 playlist entries at a time; search is
+    /// one page of tracks.
+    static func pageLoader(api: WebAPIClient) -> PageLoader {
+        { source, offset in
+            switch source {
+            case .queue:
+                return PageResult(tracks: [], next: nil)
+            case .search(let query):
+                let results = try await api.search(query, types: [.track])
+                return PageResult(tracks: results.tracks?.items ?? [], next: nil)
+            case .likedSongs:
+                let page = try await api.savedTracks(offset: offset)
+                return PageResult(tracks: page.items.compactMap(\.track), next: page.hasMore ? page.offset + page.limit : nil)
+            case .playlist(let id, _):
+                let page = try await api.playlistItems(id: id, offset: offset)
+                return PageResult(tracks: page.items.compactMap(\.track), next: page.hasMore ? page.offset + page.limit : nil)
+            }
+        }
+    }
+
+    private static func message(for error: any Error, source: Source) -> String {
+        if case .playlist = source, case WebAPIError.http(let status, _) = error, status == 403 || status == 404 {
+            return "Spotify doesn't share this playlist's tracks with apps like LullDeck."
+        }
+        return AppModel.message(for: error)
     }
 
     /// Plays a row in its context, so the rest of the list follows.
@@ -144,38 +235,10 @@ final class ClassicListModel {
         if selection == row.id { selection = nil }
     }
 
-    // MARK: Loading
-
-    private static func fetch(_ source: Source, api: WebAPIClient) async throws -> [Track] {
-        switch source {
-        case .queue:
-            return []
-        case .search(let query):
-            let results = try await api.search(query, types: [.track])
-            return results.tracks?.items ?? []
-        case .likedSongs:
-            return try await pages { try await api.savedTracks(offset: $0) }.compactMap(\.track)
-        case .playlist(let id, _):
-            return try await pages { try await api.playlistItems(id: id, offset: $0) }.compactMap(\.track)
-        }
-    }
-
-    private static func pages<Item>(_ load: (Int) async throws -> Page<Item>) async throws -> [Item] {
-        var items: [Item] = []
-        var offset = 0
-        for _ in 0..<maxPages {
-            let page = try await load(offset)
-            items += page.items
-            offset = page.offset + page.limit
-            guard page.hasMore, page.limit > 0 else { break }
-        }
-        return items
-    }
-
     /// Rows for tracks. A playlist can hold a track twice, so rows are told apart by position.
-    static func rows(from tracks: [Track]) -> [Row] {
+    static func rows(from tracks: [Track], startingAt start: Int = 0) -> [Row] {
         tracks.enumerated().map { index, track in
-            Row(id: "\(index):\(track.uri)", uri: track.uri, title: track.name,
+            Row(id: "\(start + index):\(track.uri)", uri: track.uri, title: track.name,
                 artists: track.artistNames, durationMs: track.durationMs)
         }
     }

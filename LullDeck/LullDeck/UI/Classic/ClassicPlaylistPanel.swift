@@ -33,7 +33,11 @@ struct ClassicPlaylistPanel: View {
                     .padding(.vertical, 4)
                 }
                 .overlay { emptyState(rows) }
-                .onChange(of: list.source) { proxy.scrollTo(rows.first?.id, anchor: .top) }
+                // A new source's first page brings a new first row: start at the top. A refresh of
+                // the same list keeps its first row, so the scroll position stays.
+                .onChange(of: rows.first?.id) { _, first in
+                    if let first { proxy.scrollTo(first, anchor: .top) }
+                }
             }
             .font(.lcd(skin, size: 14))
             .classicWell()
@@ -41,12 +45,12 @@ struct ClassicPlaylistPanel: View {
             footer(rows)
                 .padding([.horizontal, .bottom], 8)
         }
-        .task(id: model.isSignedIn) { await list.reload(model: model) }
-        .task(id: model.library.version) {
-            if model.library.version > 0, list.source == .likedSongs { await list.reload(model: model) }
+        .task(id: model.isSignedIn) { list.reload(model: model) }
+        .onChange(of: model.library.version) {
+            if list.source == .likedSongs { list.reload(model: model) }
         }
         .onChange(of: model.engine.state.context?.uri) {
-            if list.source == .queue { Task { await list.reload(model: model) } }
+            if list.source == .queue { list.reload(model: model) }
         }
     }
 
@@ -63,7 +67,7 @@ struct ClassicPlaylistPanel: View {
             if case .search = list.source {
                 Button {
                     query = ""
-                    Task { await list.show(previousSource, model: model) }
+                    list.show(previousSource, model: model)
                 } label: { ClassicLabel("X") }
                     .buttonStyle(ClassicButtonStyle(width: 20, height: 18))
                     .accessibilityLabel("Clear search")
@@ -80,7 +84,7 @@ struct ClassicPlaylistPanel: View {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         if case .search = list.source {} else { previousSource = list.source }
-        Task { await list.show(.search(trimmed), model: model) }
+        list.show(.search(trimmed), model: model)
     }
 
     @ViewBuilder
@@ -167,7 +171,7 @@ struct ClassicPlaylistPanel: View {
         Button {
             choosingSource = false
             query = ""
-            Task { await list.show(source, model: model) }
+            list.show(source, model: model)
         } label: {
             HStack {
                 Text(source.title).lineLimit(1)

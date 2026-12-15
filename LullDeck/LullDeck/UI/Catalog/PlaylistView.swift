@@ -196,10 +196,14 @@ struct PlaylistView: View {
 
     private func fetchPage() async {
         guard let offset = nextOffset else { return }
+        let expectedCount = entries.count
         loadingMore = true
         defer { loadingMore = false }
         do {
             let page = try await model.api.playlistItems(id: id, offset: offset)
+            // A reload (or another page request) may have moved on while this one was out; only the
+            // page that's still expected next is added, so no page shows up twice.
+            guard nextOffset == offset, entries.count == expectedCount else { return }
             if page.skippedItems > 0 { positionsReliable = false }
             for (index, item) in page.items.enumerated() {
                 if let track = item.track { entries.append((page.offset + index, track)) }

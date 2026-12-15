@@ -143,3 +143,68 @@ struct ClassicSkinTests {
         #expect(rows[0].durationMs == 291_000)
     }
 }
+
+@MainActor
+@Suite("Classic playlist loading")
+struct ClassicListLoadingTests {
+    private func track(_ id: String) -> Track {
+        let json = #"{"name": "T\#(id)", "uri": "spotify:track:\#(id)", "duration_ms": 1000, "artists": []}"#
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try! decoder.decode(Track.self, from: Data(json.utf8))
+    }
+
+    private func settle(_ list: ClassicListModel) async {
+        for _ in 0..<200 where list.isLoading {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    @Test func pagesArriveInOrderWithDistinctRows() async {
+        let list = ClassicListModel()
+        list.select(.playlist(id: "p", name: "P"), remembering: false)
+        list.load { _, offset in
+            let ids = (offset..<offset + 3).map { "\($0)" }
+            return .init(tracks: ids.map(track), next: offset < 6 ? offset + 3 : nil)
+        }
+        await settle(list)
+        #expect(list.loaded.map(\.uri) == (0..<9).map { "spotify:track:\($0)" })
+        #expect(Set(list.loaded.map(\.id)).count == 9)
+        #expect(list.error == nil)
+    }
+
+    @Test func aLateAnswerForAnOldSourceIsDropped() async {
+        let list = ClassicListModel()
+        list.select(.likedSongs, remembering: false)
+        let loader: ClassicListModel.PageLoader = { source, _ in
+            if source == .likedSongs {
+                try? await Task.sleep(for: .milliseconds(200))   // slow, and finishes after the switch
+                return .init(tracks: [track("liked")], next: nil)
+            }
+            return .init(tracks: [track("mix")], next: nil)
+        }
+        list.load(pagesFrom: loader)
+        list.select(.playlist(id: "mix", name: "Mix"), remembering: false)
+        #expect(list.loaded.isEmpty)   // the old rows are gone at once
+        list.load(pagesFrom: loader)
+        await settle(list)
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(list.loaded.map(\.uri) == ["spotify:track:mix"])
+        #expect(!list.isLoading)
+    }
+
+    @Test func hiddenPlaylistsGetAPlainMessage() async {
+        let list = ClassicListModel()
+        list.select(.playlist(id: "x", name: "X"), remembering: false)
+        list.load { _, _ in throw WebAPIError.http(status: 403, message: "Forbidden") }
+        await settle(list)
+        #expect(list.loaded.isEmpty)
+        #expect(list.error?.contains("doesn't share") == true)
+    }
+
+    @Test func renamedPlaylistIsTheSameSource() {
+        #expect(ClassicListModel.Source.playlist(id: "a", name: "Old") == .playlist(id: "a", name: "New"))
+        #expect(ClassicListModel.Source.playlist(id: "a", name: "A") != .playlist(id: "b", name: "A"))
+        #expect(ClassicListModel.Source.queue != .likedSongs)
+    }
+}
