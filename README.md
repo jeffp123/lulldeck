@@ -43,7 +43,9 @@ LullDeck doesn't come with its own Spotify credentials, and it can't include Spo
 
 1. [Download the latest build](https://github.com/jeffp123/lulldeck/releases/download/v0.6.0-beta.2/LullDeck-0.6.0-beta.2-arm64.zip) and unzip it.
 2. Drag **LullDeck.app** into **Applications**.
-3. The beta isn't notarized by Apple, so macOS blocks it the first time. Open **Terminal** and run:
+3. Builds after beta 2 are signed with a Developer ID and notarized by Apple, so LullDeck opens normally. If macOS asks, click **Open**.
+
+   **Only beta 2 and older** aren't notarized, so macOS blocks them the first time. Open **Terminal** and run:
 
    ```sh
    xattr -dr com.apple.quarantine /Applications/LullDeck.app
@@ -116,7 +118,7 @@ That's it. Search for something and double-click to play.
 
 ## Troubleshooting
 
-- **"LullDeck is damaged" or "can't be opened":** run the `xattr` command from step 1 again.
+- **"LullDeck is damaged" or "can't be opened":** make sure you downloaded the latest release, which is notarized. If you're on beta 2 or older, run the `xattr` command from step 1 again.
 - **macOS won't let Soloist run:** run `xattr -d com.apple.quarantine /path/to/soloist`, with the real path of the program you chose.
 - **"Your Soloist build has expired":** download a new build (step 3) and choose it in Settings › Player.
 - **"Soloist isn't paired":** go to Settings › Account, tick **Also forget the Soloist pairing**, click **Disconnect Spotify…**, then run setup again. Your phone must be on the same Wi-Fi network as the Mac.
