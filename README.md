@@ -2,7 +2,7 @@
 
 A quiet, native macOS player for your Spotify library. Search, albums, artists, your playlists, a queue, a mini player, and retro visualizers that move with the music. No home feed, no recommendations, no autoplay. Just the music you chose.
 
-### [⬇ Download LullDeck 0.6.0 beta 2 for Apple Silicon Macs](https://github.com/jeffp123/lulldeck/releases/download/v0.6.0-beta.2/LullDeck-0.6.0-beta.2-arm64.zip)
+### [⬇ Download LullDeck 0.6.0 beta 3 for Apple Silicon Macs](https://github.com/jeffp123/lulldeck/releases/download/v0.6.0-beta.3/LullDeck-0.6.0-beta.3-arm64.zip)
 
 Then follow [Getting started](#getting-started). [All releases and release notes](https://github.com/jeffp123/lulldeck/releases).
 
@@ -41,9 +41,9 @@ LullDeck doesn't come with its own Spotify credentials, and it can't include Spo
 
 ### 1. Install LullDeck
 
-1. [Download the latest build](https://github.com/jeffp123/lulldeck/releases/download/v0.6.0-beta.2/LullDeck-0.6.0-beta.2-arm64.zip) and unzip it.
+1. [Download the latest build](https://github.com/jeffp123/lulldeck/releases/download/v0.6.0-beta.3/LullDeck-0.6.0-beta.3-arm64.zip) and unzip it.
 2. Drag **LullDeck.app** into **Applications**.
-3. Builds after beta 2 are signed with a Developer ID and notarized by Apple, so LullDeck opens normally. If macOS asks, click **Open**.
+3. Builds from beta 3 on are signed with a Developer ID and notarized by Apple, so LullDeck opens normally. If macOS asks, click **Open**.
 
    **Only beta 2 and older** aren't notarized, so macOS blocks them the first time. Open **Terminal** and run:
 
