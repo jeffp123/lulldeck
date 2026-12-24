@@ -15,10 +15,15 @@ env:
 
 jobs:
   release:
-    runs-on: macos-15 # Apple Silicon
+    runs-on: xcode-27 # Apple Silicon, macOS 27 image with Xcode 27 (project needs it)
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
+          xcodebuild -version
 
       - name: Import Developer ID certificate
         env:
