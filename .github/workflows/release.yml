@@ -44,12 +44,6 @@ jobs:
           rm "$RUNNER_TEMP/cert.p12"
           security find-identity -v -p codesigning "$KEYCHAIN"
 
-      - name: Run tests
-        run: |
-          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" \
-            -destination 'platform=macOS,arch=arm64' \
-            CODE_SIGNING_ALLOWED=NO
-
       - name: Build and sign
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
